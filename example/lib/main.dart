@@ -64,7 +64,7 @@ class _HomePage extends StatelessWidget {
   const _HomePage();
 
   static const _links = {
-    'Open Source Code': 'https://github.com/warioddly/graphify',
+    'Open Source Code': 'https://github.com/handgull/graphify',
     'Pub.dev': 'https://pub.dev/packages/graphify',
   };
 

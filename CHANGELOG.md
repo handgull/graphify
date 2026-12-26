@@ -44,6 +44,8 @@
 
 * Remove the unused native plugin scaffolding (android, ios, macos, linux,
   windows): graphify never registered a native plugin.
+* Remove the example's Linux and Windows apps: charts cannot run there.
+* The repository is now https://github.com/handgull/graphify.
 * Lint with `very_good_analysis`; full test suite for VM and browser.
 
 ## 1.2.0

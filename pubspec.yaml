@@ -1,8 +1,8 @@
 name: graphify
 description: "A data visualization charts library, based on Apache Echarts, able to build advanced charts like WebGL 3D, Bar, Line, Candlestick, Radar, Graph, Tree  etc."
-repository: "https://github.com/warioddly/graphify"
+repository: "https://github.com/handgull/graphify"
 documentation: "https://echarts.apache.org/en/option.html#title"
-issue_tracker: "https://github.com/warioddly/graphify/issues"
+issue_tracker: "https://github.com/handgull/graphify/issues"
 
 version: 2.0.0
 

@@ -1,11 +1,11 @@
 ![graphify_banner](https://github.com/user-attachments/assets/ff14b1f9-c1f6-4684-ad3e-8ce0b822b7d2)
 
 <a href="https://pub.dartlang.org/packages/graphify"><img alt="Pub Package" src="https://img.shields.io/pub/v/graphify.svg"></a>
-<a href="https://pub.dev/packages/graphify"><img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/warioddly/graphify"></a>
-<a href="https://github.com/warioddly/graphify/issues?q=is%3Aissue+is%3Aclosed"><img src="https://img.shields.io/github/issues-closed-raw/warioddly/graphify" alt="GitHub closed issues"></a>
-<a href="https://github.com/warioddly/graphify/issues"><img src="https://img.shields.io/github/issues/warioddly/graphify" alt="GitHub open issues"></a>
-<a href="https://github.com/warioddly/graphify/graphs/contributors"><img alt="GitHub contributors" src="https://img.shields.io/github/contributors/warioddly/graphify"></a>
-<a href="https://github.com/warioddly/graphify/issues"><img src="https://img.shields.io/badge/contributions-welcome-brightgreen.svg?style=flat" alt="Contributing"></a>
+<a href="https://pub.dev/packages/graphify"><img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/handgull/graphify"></a>
+<a href="https://github.com/handgull/graphify/issues?q=is%3Aissue+is%3Aclosed"><img src="https://img.shields.io/github/issues-closed-raw/handgull/graphify" alt="GitHub closed issues"></a>
+<a href="https://github.com/handgull/graphify/issues"><img src="https://img.shields.io/github/issues/handgull/graphify" alt="GitHub open issues"></a>
+<a href="https://github.com/handgull/graphify/graphs/contributors"><img alt="GitHub contributors" src="https://img.shields.io/github/contributors/handgull/graphify"></a>
+<a href="https://github.com/handgull/graphify/issues"><img src="https://img.shields.io/badge/contributions-welcome-brightgreen.svg?style=flat" alt="Contributing"></a>
 
 # GRAPHIFY
 > A data visualization charts library, based on Apache Echarts, able to build advanced charts like WebGL 3D, Bar, Line, Candlestick, Radar, Graph, Tree  etc.
@@ -38,9 +38,12 @@
 
 
 ## Installation
-```sh
-flutter pub add graphify
+```yaml
+dependencies:
+  graphify:
+    git: https://github.com/handgull/graphify.git
 ```
+This is a fork of [warioddly/graphify](https://github.com/warioddly/graphify), which published the versions on pub.dev, up to 1.2.1.
 
 ## Quick Start
 ### Basic Example
@@ -89,7 +92,7 @@ await controller.update({
 controller.dispose();
 ```
 
-The [example app](https://github.com/warioddly/graphify/tree/main/example) has more charts.
+The [example app](https://github.com/handgull/graphify/tree/main/example) has more charts.
 
 ## Parameters and Settings
 `initialOptions` and `controller.update(...)` take the chart's [ECharts options](https://echarts.apache.org/en/option.html#title) as a JSON-like map. Updates sent before the chart has loaded wait for it and apply in order.
@@ -111,10 +114,10 @@ controller.chartClickedEvent.listen((event) => print(event['name']));
 Android, iOS, macOS and web. Outside the web, Graphify renders through [`webview_flutter`](https://pub.dev/packages/webview_flutter), which has no Windows or Linux implementation: an app targeting those can add one that implements its platform interface.
 
 ## Documentation and Support
-See the [ECharts documentation](https://echarts.apache.org/en/option.html) for every option, and the [GitHub repository](https://github.com/warioddly/graphify) for source code, issues and contributions.
+See the [ECharts documentation](https://echarts.apache.org/en/option.html) for every option, and the [GitHub repository](https://github.com/handgull/graphify) for source code, issues and contributions.
 
 ## License
-This project is licensed under the [MIT License](https://github.com/warioddly/graphify/blob/main/LICENSE).
+This project is licensed under the [MIT License](https://github.com/handgull/graphify/blob/main/LICENSE).
 
 ## Contributing
 We welcome your contributions!
