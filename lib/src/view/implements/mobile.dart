@@ -81,8 +81,6 @@ class _GraphifyViewState extends State<GraphifyView> {
   @override
   void dispose() {
     if (widget.controller == null) _controller.dispose();
-    unawaited(_webView.clearLocalStorage());
-    unawaited(_webView.clearCache());
     super.dispose();
   }
 }

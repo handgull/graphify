@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:ui_web';
@@ -6,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:graphify/src/controller/implements/web.dart';
 import 'package:graphify/src/controller/interface.dart' as controller_interface;
 import 'package:graphify/src/resources/dependencies.js.dart';
-import 'package:graphify/src/resources/lib/echarts.gl.min.dart';
+import 'package:graphify/src/resources/lib/echarts.gl.min.dart' deferred as gl;
 import 'package:graphify/src/utils/inject_script.dart';
 import 'package:graphify/src/view/_interface.dart' as g_view;
 import 'package:graphify/src/view/chart_iframe.dart';
@@ -35,6 +36,9 @@ class _GraphifyViewState extends State<GraphifyView> {
   // Built once, so parent rebuilds skip the platform view subtree.
   late final _view = HtmlElementView(viewType: _uid);
 
+  // Holds the iframe back until echarts-gl, which must load before its chart.
+  late bool _ready = !widget.loadsEchartsGl;
+
   String get _uid => _controller.uid;
 
   // Declared by chartScripts, which run in this page.
@@ -44,8 +48,7 @@ class _GraphifyViewState extends State<GraphifyView> {
   void initState() {
     super.initState();
     injectScript('graphify-chart-dependency', dependencies);
-    // Before the iframe exists: echarts-gl must load before its chart.
-    if (widget.loadsEchartsGl) injectScript('graphify-chart-gl', echartsGlMin);
+    if (!_ready) unawaited(_loadEchartsGl());
     _handlers[_uid] = (JSString message) {
       _controller.onChartClick(message.toDart);
     }.toJS;
@@ -56,8 +59,15 @@ class _GraphifyViewState extends State<GraphifyView> {
     widget.onCreated?.call();
   }
 
+  Future<void> _loadEchartsGl() async {
+    await gl.loadLibrary();
+    injectScript('graphify-chart-gl', gl.echartsGlMin);
+    if (mounted) setState(() => _ready = true);
+  }
+
   @override
-  Widget build(BuildContext context) => _view;
+  Widget build(BuildContext context) =>
+      _ready ? _view : const SizedBox.expand();
 
   // The registry never drops factories: a weak State lets disposed charts be
   // collected. Static, so the closure cannot capture `this`.

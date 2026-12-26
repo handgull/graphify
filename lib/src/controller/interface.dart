@@ -21,7 +21,8 @@ abstract class GraphifyController {
 
   /// Merges [options] into the chart's; `null` stands for an empty set.
   ///
-  /// Updates sent before the chart page has loaded wait for it, in order.
+  /// Updates sent before the chart page has loaded wait for it, in order. The
+  /// chart redraws on the next frame, once for all the updates in between.
   /// Throws a [StateError] if [options] use echarts-gl and the chart did not
   /// load it: see `GraphifyView.echartsGl`.
   Future<void> update(Map<String, dynamic>? options) async {

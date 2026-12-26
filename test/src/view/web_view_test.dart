@@ -51,7 +51,12 @@ void main() {
       const GraphifyView(echartsGl: true),
       GraphifyView(initialOptions: glOptions),
     ]);
+    expect(find.byType(HtmlElementView), findsNothing);
+
+    await tester.pump(Duration.zero);
+    await tester.pump();
     expectScript('graphify-chart-gl', echartsGlMin);
+    expect(find.byType(HtmlElementView), findsNWidgets(2));
   });
 
   testWidgets('[GraphifyView] renders the platform view registered under its '
@@ -125,6 +130,38 @@ void main() {
       call('updateChart', 'object', [update]);
 
       expect(chart.options, [same(initial), same(update)]);
+    });
+
+    testWidgets('[chartScripts] draws a burst of updates once, on the next '
+        'frame', (tester) async {
+      await tester.pumpWidget(const GraphifyView());
+      final chart = (globalContext['echarts']! as JSObject)
+          .callMethod<JSObject>(
+            'init'.toJS,
+            HTMLDivElement(),
+            null,
+            {'width': 100, 'height': 100}.jsify(),
+          );
+      call('initChart', 'burst', [chart, JSObject()]);
+      var renders = 0;
+      chart.callMethod(
+        'on'.toJS,
+        'rendered'.toJS,
+        (JSAny? _) {
+          renders++;
+        }.toJS,
+      );
+
+      for (var i = 0; i < 5; i++) {
+        call('updateChart', 'burst', ['{"title":{"text":"$i"}}'.toJS]);
+      }
+      expect(renders, 0);
+
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      expect(renders, inInclusiveRange(1, 2));
+      call('disposeChart', 'burst');
     });
 
     testWidgets('[chartScripts] disposes a chart once and forgets it', (

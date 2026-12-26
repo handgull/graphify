@@ -104,12 +104,6 @@ class FakeWebViewController extends PlatformWebViewController {
   }
 
   @override
-  Future<void> clearLocalStorage() async => calls.add('clearLocalStorage');
-
-  @override
-  Future<void> clearCache() async => calls.add('clearCache');
-
-  @override
   Future<void> runJavaScript(String javaScript) async {
     scripts.add(javaScript);
     await onRunJavaScript?.call(javaScript);

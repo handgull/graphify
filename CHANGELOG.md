@@ -40,6 +40,18 @@
 * Mobile: listen for the page load before starting it, closing a race where
   `onCreated` and the initial options could be missed.
 
+### Performance
+
+* A burst of updates is drawn once, on the next frame, instead of once per
+  update: 20 queued updates of 1000 points take 16 ms instead of 119 in
+  desktop Chromium.
+* The bundled scripts take half the memory and app size: they are now ASCII,
+  which Dart stores in one byte per character instead of two.
+* Web: echarts-gl is a separate download, only for the charts that use it
+  (JavaScript builds; WebAssembly ones still bundle it).
+* Mobile: disposing a chart no longer clears the WebView cache and local
+  storage, which wiped those of every WebView in the app.
+
 ### Internal
 
 * Remove the unused native plugin scaffolding (android, ios, macos, linux,

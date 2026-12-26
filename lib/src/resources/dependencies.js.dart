@@ -42,7 +42,8 @@ const chartScripts =
       const entry = graphify_charts[chart_id];
       if (!entry) return;
       option = ${JsMethods.normalizeJson}(option);
-      entry.chart.setOption(option);
+      // Drawn on the next frame, so a burst of updates is drawn once.
+      entry.chart.setOption(option, { lazyUpdate: true });
       entry.option = option;
     }
 

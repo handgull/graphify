@@ -261,18 +261,15 @@ void main() {
       expect(webView().scripts, isEmpty);
     });
 
-    testWidgets('[GraphifyView] leaves a given controller to its owner, '
-        'clearing the WebView storage and cache', (tester) async {
+    testWidgets('[GraphifyView] leaves a given controller to its owner', (
+      tester,
+    ) async {
       final controller = GraphifyController();
       await load(tester, GraphifyView(controller: controller));
 
       await unmount(tester);
 
       expect(webView().scripts, [controller.updateScript()]);
-      expect(
-        webView().calls,
-        containsAllInOrder(['clearLocalStorage', 'clearCache']),
-      );
     });
   });
 }

@@ -39,6 +39,14 @@ void main() {
     expect(dependencies, isNot(contains(echartsGlMin)));
   });
 
+  test('[dependencies] are ASCII, which Dart stores in one byte per '
+      'character', () {
+    expect(
+      (dependencies + echartsGlMin).codeUnits.every((c) => c < 128),
+      isTrue,
+    );
+  });
+
   final html = indexHtml(id: 'chart-id');
 
   for (final (name, snippet) in [
