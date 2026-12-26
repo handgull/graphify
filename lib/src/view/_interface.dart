@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:graphify/src/controller/interface.dart';
 import 'package:graphify/src/utils/echarts_gl.dart';
-import 'package:graphify/src/view/console_message.dart';
 import 'package:graphify/src/view/graphify_renderer.dart';
+
+/// Receives a message the chart page logged.
+typedef OnConsoleMessage = void Function(Object message);
 
 /// The constructor contract every platform's `GraphifyView` shares.
 abstract class GraphifyView extends StatefulWidget {

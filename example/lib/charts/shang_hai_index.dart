@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:graphify/graphify.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ShangHaiIndex extends StatefulWidget {
   const ShangHaiIndex({super.key});
@@ -108,7 +108,6 @@ class _ShangHaiIndexState extends State<ShangHaiIndex> {
   @override
   Widget build(BuildContext context) {
     return GraphifyView(
-      controller: GraphifyController(),
       initialOptions: {
         'title': const {'text': '上证指数', 'left': 0},
         'tooltip': const {
@@ -248,9 +247,8 @@ class _ShangHaiIndexState extends State<ShangHaiIndex> {
     final values = <List<dynamic>>[];
 
     for (final row in rawData) {
-      final category = row.removeAt(0);
-      categoryData.add(category);
-      values.add(row);
+      categoryData.add(row.first);
+      values.add(row.sublist(1));
     }
 
     return {'categoryData': categoryData, 'values': values};

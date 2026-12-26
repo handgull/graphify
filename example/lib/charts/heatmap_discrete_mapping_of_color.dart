@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:graphify/graphify.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _Grad {
   _Grad(this.x, this.y, this.z);
@@ -10,8 +10,6 @@ class _Grad {
   final double z;
 
   double dot2(double x, double y) => this.x * x + this.y * y;
-  double dot3(double x, double y, double z) =>
-      this.x * x + this.y * y + this.z * z;
 }
 
 class _NoiseHelper {
@@ -357,32 +355,21 @@ class HeatmapDiscreteMappingOfColor extends StatefulWidget {
 
 class _HeatmapDiscreteMappingOfColorState
     extends State<HeatmapDiscreteMappingOfColor> {
-  @override
-  Widget build(BuildContext context) {
+  // The view reads initialOptions once: build the 20k points once too.
+  late final Map<String, dynamic> _option = _buildOption();
+
+  Map<String, dynamic> _buildOption() {
     final noise = _NoiseHelper()..seed(Random().nextDouble());
-
-    final xData = <int>[];
-    final yData = <int>[];
-
-    List<List<double>> generateData(double theta, double min, double max) {
-      final data = <List<double>>[];
-      for (var i = 0; i <= 200; i++) {
-        for (var j = 0; j <= 100; j++) {
+    final data = [
+      for (var i = 0; i <= 200; i++)
+        for (var j = 0; j <= 100; j++)
           // Вычисляем значение шума и сдвигаем его на 0.5
-          final value = noise.perlin2(i / 40.0, j / 20.0) + 0.5;
-          data.add([i.toDouble(), j.toDouble(), value]);
-        }
-        xData.add(i);
-      }
-      for (var j = 0; j < 100; j++) {
-        yData.add(j);
-      }
-      return data;
-    }
+          [i.toDouble(), j.toDouble(), noise.perlin2(i / 40.0, j / 20.0) + 0.5],
+    ];
+    final xData = [for (var i = 0; i <= 200; i++) i];
+    final yData = [for (var j = 0; j < 100; j++) j];
 
-    final data = generateData(2, -5, 5);
-
-    final option = {
+    return {
       'tooltip': <String, dynamic>{},
       'grid': {'right': 140, 'left': 40},
       'xAxis': {'type': 'category', 'data': xData},
@@ -425,10 +412,8 @@ class _HeatmapDiscreteMappingOfColorState
         },
       ],
     };
-
-    return GraphifyView(
-      controller: GraphifyController(),
-      initialOptions: option,
-    );
   }
+
+  @override
+  Widget build(BuildContext context) => GraphifyView(initialOptions: _option);
 }

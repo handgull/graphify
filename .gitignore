@@ -37,3 +37,6 @@ build/
 coverage/
 .pub-cache/
 .pub/
+
+# mise local overrides
+mise.local.toml

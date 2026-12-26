@@ -1,14 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:graphify/graphify.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NightingaleChart extends StatelessWidget {
   const NightingaleChart({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return GraphifyView(
-      controller: GraphifyController(),
-      initialOptions: const {
+    return const GraphifyView(
+      initialOptions: {
         'title': {
           'text': 'Nightingale Chart',
           'subtext': 'Fake Data',

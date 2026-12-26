@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:graphify/graphify.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BarChartWithNegativeValues extends StatelessWidget {
   const BarChartWithNegativeValues({super.key});
@@ -8,9 +8,8 @@ class BarChartWithNegativeValues extends StatelessWidget {
   Widget build(BuildContext context) {
     const labelRight = {'position': 'right'};
 
-    return GraphifyView(
-      controller: GraphifyController(),
-      initialOptions: const {
+    return const GraphifyView(
+      initialOptions: {
         'title': {'text': 'Bar Chart with Negative Value'},
         'tooltip': {
           'trigger': 'axis',

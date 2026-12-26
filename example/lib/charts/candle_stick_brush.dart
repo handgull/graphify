@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:graphify/graphify.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CandleStickBrush extends StatefulWidget {
   const CandleStickBrush({super.key});
@@ -3159,7 +3159,6 @@ class _CandleStickBrushState extends State<CandleStickBrush> {
   @override
   Widget build(BuildContext context) {
     return GraphifyView(
-      controller: GraphifyController(),
       initialOptions: {
         'animation': false,
         'legend': const {

@@ -120,6 +120,8 @@ This project is licensed under the [MIT License](https://github.com/warioddly/gr
 We welcome your contributions!
 
 1. Fork the repository and create a branch for your changes.
+   The Flutter version is pinned in `mise.toml`: install [mise](https://mise.jdx.dev/installing-mise.html), then run `mise trust && mise install`
+   (without an activated shell, prefix commands with `mise exec --`; to upgrade, `mise use flutter@x.x.x`).
 2. Commit your changes with clear messages.
 3. Open a pull request describing your work.
 

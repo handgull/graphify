@@ -1,14 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:graphify/graphify.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NestedPiesChart extends StatelessWidget {
   const NestedPiesChart({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return GraphifyView(
-      controller: GraphifyController(),
-      initialOptions: const {
+    return const GraphifyView(
+      initialOptions: {
         'backgroundColor': 'transparent',
         'tooltip': {'trigger': 'item', 'formatter': '{a} <br/>{b}: {c} ({d}%)'},
         'legend': {

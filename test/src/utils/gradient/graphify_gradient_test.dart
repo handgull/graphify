@@ -96,22 +96,4 @@ void main() {
       );
     });
   });
-
-  group('[GraphifyGradient.addColorStop]', () {
-    test('appends to a growable stop list, in order', () {
-      final gradient =
-          GraphifyLinearGradient(colorStops: List.empty(growable: true))
-            ..addColorStop(0, red)
-            ..addColorStop(1, blue);
-
-      expect(gradient.toJson()['colorStops'], stopsJson);
-    });
-
-    test('throws on the default constant stop list', () {
-      expect(
-        () => const GraphifyRadialGradient().addColorStop(0, red),
-        throwsUnsupportedError,
-      );
-    });
-  });
 }

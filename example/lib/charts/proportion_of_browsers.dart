@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:graphify/graphify.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProportionOfBrowsers extends StatelessWidget {
   const ProportionOfBrowsers({super.key});
@@ -7,7 +7,6 @@ class ProportionOfBrowsers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GraphifyView(
-      controller: GraphifyController(),
       initialOptions: {
         'title': const {
           'text': 'Proportion of Browsers',

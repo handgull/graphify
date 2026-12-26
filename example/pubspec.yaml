@@ -26,6 +26,7 @@ dependencies:
     # the parent directory to use the current plugin's version.
     path: ../
 
+  material_ui: ^1.14.0
   url_launcher: ^6.3.3
 
 dev_dependencies:

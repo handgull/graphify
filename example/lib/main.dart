@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:graphify_example/charts/bar_3d_chart.dart';
 import 'package:graphify_example/charts/bar_chart_with_negative_values.dart';
 import 'package:graphify_example/charts/basic_area_chart.dart';
@@ -21,6 +20,7 @@ import 'package:graphify_example/charts/shang_hai_index.dart';
 import 'package:graphify_example/charts/stacked_area_chart.dart';
 import 'package:graphify_example/charts/tangential_polar_bar_chart.dart';
 import 'package:graphify_example/charts/world_population.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 void main() {
@@ -67,50 +67,43 @@ class MyApp extends StatelessWidget {
                 title: const Text('Graphify Examples'),
                 centerTitle: true,
               ),
-              body: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    for (final entry in charts.entries)
-                      ListTile(
-                        title: Text(entry.key),
-                        onTap: () =>
-                            _showChart(context, entry.key, entry.value),
-                      ),
-                  ],
-                ),
+              body: ListView(
+                children: [
+                  for (final entry in charts.entries)
+                    ListTile(
+                      title: Text(entry.key),
+                      onTap: () => _showChart(context, entry.key, entry.value),
+                    ),
+                ],
               ),
               floatingActionButton: FloatingActionButton(
-                onPressed: () {
-                  unawaited(
-                    showModalBottomSheet<void>(
-                      context: context,
-                      useSafeArea: true,
-                      builder: (context) {
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ListTile(
-                              title: const Text('Open Source Code'),
-                              onTap: () => unawaited(
-                                launchUrlString(
-                                  'https://github.com/warioddly/graphify',
-                                ),
-                              ),
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  useSafeArea: true,
+                  builder: (context) {
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ListTile(
+                          title: const Text('Open Source Code'),
+                          onTap: () => unawaited(
+                            launchUrlString(
+                              'https://github.com/warioddly/graphify',
                             ),
-                            ListTile(
-                              title: const Text('Pub.dev'),
-                              onTap: () => unawaited(
-                                launchUrlString(
-                                  'https://pub.dev/packages/graphify',
-                                ),
-                              ),
+                          ),
+                        ),
+                        ListTile(
+                          title: const Text('Pub.dev'),
+                          onTap: () => unawaited(
+                            launchUrlString(
+                              'https://pub.dev/packages/graphify',
                             ),
-                          ],
-                        );
-                      },
-                    ),
-                  );
-                },
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
                 child: const Icon(Icons.code),
               ),
             );
@@ -121,19 +114,15 @@ class MyApp extends StatelessWidget {
   }
 
   void _showChart(BuildContext context, String title, Widget chart) =>
-      unawaited(
-        showModalBottomSheet<void>(
-          context: context,
-          isScrollControlled: true,
-          useSafeArea: true,
-          enableDrag: false,
-          constraints: BoxConstraints(
-            minWidth: MediaQuery.of(context).size.width,
-          ),
-          builder: (context) => Scaffold(
-            appBar: AppBar(title: Text(title), centerTitle: true),
-            body: chart,
-          ),
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        enableDrag: false,
+        constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width),
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: Text(title), centerTitle: true),
+          body: chart,
         ),
       );
 }

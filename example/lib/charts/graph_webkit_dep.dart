@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:graphify/graphify.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GraphWebkitDep extends StatelessWidget {
   const GraphWebkitDep({super.key});
@@ -1344,7 +1344,6 @@ class GraphWebkitDep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GraphifyView(
-      controller: GraphifyController(),
       initialOptions: {
         'legend': const {
           'data': ['HTMLElement', 'WebGL', 'SVG', 'CSS', 'Other'],

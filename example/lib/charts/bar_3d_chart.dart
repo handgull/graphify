@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:graphify/graphify.dart';
 import 'package:graphify_example/utils/helpers.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Bar3dChart extends StatefulWidget {
   const Bar3dChart({super.key});

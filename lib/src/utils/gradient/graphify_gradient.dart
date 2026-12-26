@@ -22,12 +22,6 @@ abstract class GraphifyGradient {
   /// Whether the coordinates are in pixels rather than 0-1 fractions.
   final bool global;
 
-  /// Appends a color stop; [colorStops] must be a growable list, not the
-  /// default constant one.
-  void addColorStop(num offset, Color color) {
-    colorStops.add(GraphifyGradientColorStop(offset: offset, color: color));
-  }
-
   /// The gradient as an echarts color object.
   Map<String, dynamic> toJson() {
     return <String, dynamic>{

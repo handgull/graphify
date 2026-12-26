@@ -15,6 +15,9 @@
 * Windows is no longer listed as supported: `webview_flutter` has no Windows
   implementation, so charts crashed there. Apps can add a `webview_flutter`
   implementation for Windows or Linux themselves.
+* `GraphifyGradient.addColorStop` is removed: pass the stops to the
+  constructor through `colorStops`. It mutated an otherwise immutable gradient
+  and threw on the default stops.
 
 ### Added
 
@@ -26,6 +29,8 @@
 
 ### Fixed
 
+* Web: a disposed chart is no longer kept in memory, with its options, by the
+  iframe factory the platform view registry holds for good.
 * Updates sent before the chart page had loaded were silently dropped: they
   now wait for it and apply in order, after the initial options.
 * Fix gradient colors: `toRGBA` multiplied the 0-255 channels by 255, so every

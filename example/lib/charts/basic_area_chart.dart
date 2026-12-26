@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:graphify/graphify.dart';
 import 'package:graphify_example/utils/helpers.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BasicAreaChart extends StatefulWidget {
   const BasicAreaChart({super.key});
@@ -33,21 +33,21 @@ class _BasicAreaChartState extends State<BasicAreaChart> {
   Widget build(BuildContext context) {
     return GraphifyView(
       controller: controller,
-      initialOptions: {
-        'xAxis': const {
+      initialOptions: const {
+        'xAxis': {
           'type': 'category',
           'boundaryGap': false,
           'data': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
         },
-        'yAxis': const {'type': 'value'},
-        'tooltip': const {'trigger': 'axis'},
+        'yAxis': {'type': 'value'},
+        'tooltip': {'trigger': 'axis'},
         'series': [
           {
-            'data': const [150, 230, 224, 218, 135, 147, 260],
+            'data': [150, 230, 224, 218, 135, 147, 260],
             'type': 'line',
             'smooth': true,
             'areaStyle': {
-              'color': const GraphifyLinearGradient(
+              'color': GraphifyLinearGradient(
                 x: 0.1,
                 y: 0.6,
                 x2: 0.9,
@@ -56,26 +56,8 @@ class _BasicAreaChartState extends State<BasicAreaChart> {
                   GraphifyGradientColorStop(color: Colors.green, offset: 1),
                   GraphifyGradientColorStop(color: Colors.red, offset: .4),
                 ],
-              ).toJson(),
+              ),
             },
-            // 'areaStyle': {
-            //   'color': {
-            //     'type': 'RadialGradient',
-            //     'x': 0.1,
-            //     'y': 0.6,
-            //     'r': 1,
-            //     'colorStops': [
-            //       {
-            //         'color': 'rgba(255, 145, 124, 0.1)',
-            //         'offset': 0,
-            //       },
-            //       {
-            //         'color': 'rgba(255, 145, 124, 0.9)',
-            //         'offset': 1,
-            //       },
-            //     ],
-            //   },
-            // },
           },
         ],
       },

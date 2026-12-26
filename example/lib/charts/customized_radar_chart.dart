@@ -1,14 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:graphify/graphify.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomizedRadarChart extends StatelessWidget {
   const CustomizedRadarChart({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return GraphifyView(
-      controller: GraphifyController(),
-      initialOptions: const {
+    return const GraphifyView(
+      initialOptions: {
         'color': ['#67F9D8', '#FFE434', '#56A3F1', '#FF917C'],
         'title': {'text': 'Customized Radar Chart'},
         'legend': <String, dynamic>{},
@@ -94,16 +93,21 @@ class CustomizedRadarChart extends StatelessWidget {
                 'value': [100, 93, 50, 90, 70, 60],
                 'name': 'Data D',
                 'areaStyle': {
-                  'color': {
-                    'type': 'RadialGradient',
-                    'x': 0.1,
-                    'y': 0.6,
-                    'r': 1,
-                    'colorStops': [
-                      {'color': 'rgba(255, 145, 124, 0.1)', 'offset': 0},
-                      {'color': 'rgba(255, 145, 124, 0.9)', 'offset': 1},
+                  'color': GraphifyRadialGradient(
+                    x: 0.1,
+                    y: 0.6,
+                    r: 1,
+                    colorStops: [
+                      GraphifyGradientColorStop(
+                        color: Color.fromRGBO(255, 145, 124, 0.1),
+                        offset: 0,
+                      ),
+                      GraphifyGradientColorStop(
+                        color: Color.fromRGBO(255, 145, 124, 0.9),
+                        offset: 1,
+                      ),
                     ],
-                  },
+                  ),
                 },
               },
             ],

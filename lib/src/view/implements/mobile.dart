@@ -55,14 +55,13 @@ class _GraphifyViewState extends State<GraphifyView> {
         NavigationDelegate(onPageFinished: _onPageFinished),
       ),
     );
+    final gl = widget.loadsEchartsGl ? '<script>$echartsGlMin</script>' : '';
     unawaited(
       _webView.loadHtmlString(
         indexHtml(
           id: _controller.uid,
-          dependencies: [
-            '<script>$dependencies</script>',
-            if (widget.loadsEchartsGl) '<script>$echartsGlMin</script>',
-          ].join(),
+          // One interpolation: the scripts are megabytes, avoid extra copies.
+          dependencies: '<script>$dependencies</script>$gl',
           theme: widget.theme,
           renderer: widget.renderer,
         ),

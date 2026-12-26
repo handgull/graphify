@@ -1,14 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:graphify/graphify.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WorldPopulation extends StatelessWidget {
   const WorldPopulation({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return GraphifyView(
-      controller: GraphifyController(),
-      initialOptions: const {
+    return const GraphifyView(
+      initialOptions: {
         'title': {'text': 'World Population'},
         'tooltip': {
           'trigger': 'axis',
