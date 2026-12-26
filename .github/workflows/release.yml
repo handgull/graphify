@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Extract tag name
         id: tag
@@ -26,7 +28,8 @@ jobs:
         run: |
           echo "## Changes in $TAG_NAME" > RELEASE_NOTES.md
           echo "" >> RELEASE_NOTES.md
-          git log --pretty=format:"- %s" $(git describe --tags --abbrev=0 @^)..@ >> RELEASE_NOTES.md
+          PREVIOUS=$(git describe --tags --abbrev=0 @^ 2>/dev/null || true)
+          git log --pretty=format:"- %s" ${PREVIOUS:+$PREVIOUS..}@ >> RELEASE_NOTES.md
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
