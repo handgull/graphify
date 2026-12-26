@@ -1,6 +1,7 @@
 @TestOn('browser')
 library;
 
+import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
@@ -12,253 +13,175 @@ import 'package:graphify/src/resources/lib/echarts.gl.min.dart';
 import 'package:graphify/src/view/implements/web.dart';
 import 'package:web/web.dart';
 
+import '../../fixtures/payloads/chart_click_event_fixture_factory.dart';
+import '../../fixtures/payloads/chart_options_fixture_factory.dart';
+
 void main() {
-  NodeList dependencyScripts() =>
-      document.querySelectorAll('#graphify-chart-dependency');
+  final options = ChartOptionsFixture.factory().make();
+  final glOptions = ChartOptionsFixture.factory().gl().make();
 
-  group('[GraphifyView] on the web', () {
-    testWidgets('loads the chart scripts into the page once', (tester) async {
-      await tester.pumpWidget(
-        const Row(
-          textDirection: TextDirection.ltr,
-          children: [
-            Expanded(child: GraphifyView()),
-            Expanded(child: GraphifyView()),
-          ],
-        ),
-      );
-
-      expect(dependencyScripts().length, 1);
-      expect(
-        (dependencyScripts().item(0)! as HTMLScriptElement).text,
-        dependencies,
-      );
-      expect(dependencyScripts().item(0)!.parentElement, document.body);
-    });
-
-    // echarts-gl stays in the page once loaded: the plain case runs first.
-    testWidgets('does not load echarts-gl for a plain chart', (tester) async {
-      await tester.pumpWidget(const GraphifyView(initialOptions: {'a': 1}));
-
-      expect(document.getElementById('graphify-chart-gl'), isNull);
-    });
-
-    testWidgets('loads echarts-gl into the page once, for 3D charts', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        const Row(
-          textDirection: TextDirection.ltr,
-          children: [
-            Expanded(child: GraphifyView(echartsGl: true)),
-            Expanded(
-              child: GraphifyView(
-                initialOptions: {'globe': <String, dynamic>{}},
-              ),
-            ),
-          ],
-        ),
-      );
-
-      final scripts = document.querySelectorAll('#graphify-chart-gl');
-      expect(scripts.length, 1);
-      expect((scripts.item(0)! as HTMLScriptElement).text, echartsGlMin);
-    });
-
-    testWidgets('renders the platform view registered under its uid', (
-      tester,
-    ) async {
-      final controller = GraphifyController();
-
-      await tester.pumpWidget(GraphifyView(controller: controller));
-
-      expect(
-        tester.widget<HtmlElementView>(find.byType(HtmlElementView)).viewType,
-        controller.uid,
-      );
-    });
-
-    testWidgets('reports the chart created once, on first build', (
-      tester,
-    ) async {
-      var created = 0;
-
-      await tester.pumpWidget(GraphifyView(onCreated: () => created++));
-      await tester.pumpWidget(GraphifyView(onCreated: () => created++));
-
-      expect(created, 1);
-    });
-
-    group('when disposed', () {
-      JSAny? handler(String uid) =>
-          (globalContext['graphify_handlers']! as JSObject)[uid];
-
-      testWidgets('stops routing events to its controller', (tester) async {
-        final controller = GraphifyController();
-        await tester.pumpWidget(GraphifyView(controller: controller));
-        expect(handler(controller.uid), isNotNull);
-
-        await tester.pumpWidget(const SizedBox());
-
-        expect(handler(controller.uid), isNull);
-      });
-
-      testWidgets('leaves a given controller to its owner', (tester) async {
-        final controller = GraphifyController();
-        final events = <Map<String, dynamic>>[];
-        controller.chartClickedEvent.listen(events.add);
-        await tester.pumpWidget(GraphifyView(controller: controller));
-
-        await tester.pumpWidget(const SizedBox());
-        controller.onChartClick('{"still":"open"}');
-        await tester.pump();
-
-        expect(events, [
-          {'still': 'open'},
-        ]);
-      });
-    });
-  });
-
-  group('[chartScripts] in the page', () {
-    late List<JSAny?> options;
-    late int disposals;
-    late JSObject chart;
-    late Map<String, JSFunction> listeners;
-
-    JSObject fakeChart(Map<String, JSFunction> listeners) => JSObject()
-      ..['setOption'] = (JSAny? option) {
-        options.add(option);
-      }.toJS
-      ..['dispose'] = () {
-        disposals++;
-      }.toJS
-      ..['on'] = (JSString event, JSFunction listener) {
-        listeners[event.toDart] = listener;
-      }.toJS;
-
-    setUp(() {
-      options = [];
-      disposals = 0;
-      listeners = {};
-      chart = fakeChart(listeners);
-    });
-
-    Future<void> loadScripts(WidgetTester tester) =>
-        tester.pumpWidget(const GraphifyView());
-
-    void call(String method, List<JSAny?> args) =>
-        globalContext.callMethodVarArgs(method.toJS, args);
-
-    testWidgets('initChart applies the initial options', (tester) async {
-      await loadScripts(tester);
-
-      call('initChart', ['init'.toJS, chart, '{"a":1}'.toJS]);
-
-      expect(options.map((o) => o.dartify()), [
-        {'a': 1},
-      ]);
-    });
-
-    testWidgets('updateChart applies JSON options to a registered chart', (
-      tester,
-    ) async {
-      await loadScripts(tester);
-      call('initChart', ['update'.toJS, chart, JSObject()]);
-
-      call('updateChart', ['update'.toJS, '{"b":[1,2]}'.toJS]);
-
-      expect(options.map((o) => o.dartify()), [
-        <Object?, Object?>{},
-        {
-          'b': [1, 2],
-        },
-      ]);
-    });
-
-    testWidgets('updateChart takes object options as they are', (tester) async {
-      await loadScripts(tester);
-      call('initChart', ['object'.toJS, chart, JSObject()]);
-      final option = JSObject()..['c'] = 3.toJS;
-
-      call('updateChart', ['object'.toJS, option]);
-
-      expect(options.last, same(option));
-    });
-
-    testWidgets('updateChart ignores an unknown chart', (tester) async {
-      await loadScripts(tester);
-
-      call('updateChart', ['nobody'.toJS, '{}'.toJS]);
-
-      expect(options, isEmpty);
-    });
-
-    testWidgets('disposeChart disposes and forgets the chart', (tester) async {
-      await loadScripts(tester);
-      call('initChart', ['dispose'.toJS, chart, JSObject()]);
-
-      call('disposeChart', ['dispose'.toJS]);
-      call('disposeChart', ['dispose'.toJS]);
-      call('updateChart', ['dispose'.toJS, '{}'.toJS]);
-
-      expect(disposals, 1);
-      expect(options, hasLength(1));
-    });
-
-    testWidgets('initChart routes clicks to the clicked chart controller', (
-      tester,
-    ) async {
-      final first = GraphifyController();
-      final second = GraphifyController();
-      final events = <String, List<Map<String, dynamic>>>{
-        'first': [],
-        'second': [],
-      };
-      first.chartClickedEvent.listen(events['first']!.add);
-      second.chartClickedEvent.listen(events['second']!.add);
-      await tester.pumpWidget(
+  Future<void> pumpViews(WidgetTester tester, List<GraphifyView> views) =>
+      tester.pumpWidget(
         Row(
           textDirection: TextDirection.ltr,
-          children: [
-            Expanded(child: GraphifyView(controller: first)),
-            Expanded(child: GraphifyView(controller: second)),
-          ],
+          children: [for (final view in views) Expanded(child: view)],
         ),
       );
-      final secondListeners = <String, JSFunction>{};
-      call('initChart', [first.uid.toJS, chart, JSObject()]);
-      call('initChart', [second.uid.toJS, fakeChart(secondListeners), null]);
 
-      secondListeners['click']!.callAsFunction(
+  void expectScript(String id, String source) {
+    final scripts = document.querySelectorAll('#$id');
+    final script = scripts.item(0)! as HTMLScriptElement;
+
+    expect(scripts.length, 1);
+    expect(script.text, source);
+    expect(script.parentElement, document.body);
+  }
+
+  testWidgets('[GraphifyView] loads the chart scripts into the page once, and '
+      'echarts-gl only for the charts using it', (tester) async {
+    await pumpViews(tester, [
+      const GraphifyView(),
+      GraphifyView(initialOptions: options),
+    ]);
+    expectScript('graphify-chart-dependency', dependencies);
+    expect(document.getElementById('graphify-chart-gl'), isNull);
+
+    await tester.pumpWidget(const SizedBox());
+    await pumpViews(tester, [
+      const GraphifyView(echartsGl: true),
+      GraphifyView(initialOptions: glOptions),
+    ]);
+    expectScript('graphify-chart-gl', echartsGlMin);
+  });
+
+  testWidgets('[GraphifyView] renders the platform view registered under its '
+      'uid', (tester) async {
+    final controller = GraphifyController();
+
+    await tester.pumpWidget(GraphifyView(controller: controller));
+
+    expect(
+      tester.widget<HtmlElementView>(find.byType(HtmlElementView)).viewType,
+      controller.uid,
+    );
+  });
+
+  testWidgets('[GraphifyView] reports the chart created once, on first '
+      'build', (tester) async {
+    var created = 0;
+
+    await tester.pumpWidget(GraphifyView(onCreated: () => created++));
+    await tester.pumpWidget(GraphifyView(onCreated: () => created++));
+
+    expect(created, 1);
+  });
+
+  testWidgets('[GraphifyView] stops routing events when disposed, leaving a '
+      'given controller to its owner', (tester) async {
+    final event = ChartClickEventFixture.factory().make();
+    final events = <Map<String, dynamic>>[];
+    final controller = GraphifyController();
+    controller.chartClickedEvent.listen(events.add);
+    JSAny? handler() =>
+        (globalContext['graphify_handlers']! as JSObject)[controller.uid];
+    await tester.pumpWidget(GraphifyView(controller: controller));
+    expect(handler(), isNotNull);
+
+    await tester.pumpWidget(const SizedBox());
+    controller.onChartClick(jsonEncode(event));
+    await tester.pump();
+
+    expect(handler(), isNull);
+    expect(events, [event]);
+  });
+
+  group('once the chart scripts are in the page', () {
+    late _FakeChart chart;
+
+    setUp(() => chart = _FakeChart());
+
+    void call(String method, String id, [List<JSAny?> args = const []]) =>
+        globalContext.callMethodVarArgs(method.toJS, [id.toJS, ...args]);
+
+    testWidgets('[chartScripts] applies JSON options', (tester) async {
+      await tester.pumpWidget(const GraphifyView());
+
+      call('initChart', 'json', [chart.js, '{"a":1}'.toJS]);
+      call('updateChart', 'json', [jsonEncode(options).toJS]);
+
+      expect(chart.options.map((option) => option.dartify()), [
+        {'a': 1},
+        options,
+      ]);
+    });
+
+    testWidgets('[chartScripts] applies object options as they are', (
+      tester,
+    ) async {
+      final [initial, update] = [JSObject(), JSObject()];
+      await tester.pumpWidget(const GraphifyView());
+
+      call('initChart', 'object', [chart.js, initial]);
+      call('updateChart', 'object', [update]);
+
+      expect(chart.options, [same(initial), same(update)]);
+    });
+
+    testWidgets('[chartScripts] disposes a chart once and forgets it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const GraphifyView());
+      call('initChart', 'dispose', [chart.js, JSObject()]);
+
+      call('disposeChart', 'dispose');
+      call('disposeChart', 'dispose');
+      call('updateChart', 'dispose', ['{}'.toJS]);
+
+      expect(chart.disposals, 1);
+      expect(chart.options, hasLength(1));
+    });
+
+    testWidgets('[chartScripts] routes clicks to the controller of the clicked '
+        'chart', (tester) async {
+      final click = ChartClickEventFixture.factory().make();
+      final events = <(String, Map<String, dynamic>)>[];
+      final [first, second] = [GraphifyController(), GraphifyController()];
+      for (final controller in [first, second]) {
+        controller.chartClickedEvent.listen(
+          (event) => events.add((controller.uid, event)),
+        );
+      }
+      await pumpViews(tester, [
+        GraphifyView(controller: first),
+        GraphifyView(controller: second),
+      ]);
+      call('initChart', first.uid, [_FakeChart().js, JSObject()]);
+      call('initChart', second.uid, [chart.js, null]);
+
+      chart.listeners['click']!.callAsFunction(
         null,
-        {
-          'componentType': 'series',
-          'seriesName': 'b',
-          'dataIndex': 1,
-          'value': [1, 2],
-          'event': 'not forwarded',
-        }.jsify(),
+        {...click, 'event': 'not forwarded'}.jsify(),
       );
       await tester.pump();
 
-      expect(events['first'], isEmpty);
-      expect(events['second'], [
-        {
-          'componentType': 'series',
-          'seriesName': 'b',
-          'dataIndex': 1,
-          'value': [1, 2],
-        },
-      ]);
-    });
-
-    testWidgets('disposeChart ignores an unknown chart', (tester) async {
-      await loadScripts(tester);
-
-      call('disposeChart', ['nobody'.toJS]);
-
-      expect(disposals, 0);
+      expect(events.single.$1, second.uid);
+      expect(events.single.$2, click);
     });
   });
+}
+
+/// The part of an echarts instance that `chartScripts` uses.
+class _FakeChart {
+  final options = <JSAny?>[];
+  final listeners = <String, JSFunction>{};
+  int disposals = 0;
+
+  late final JSObject js = JSObject()
+    ..['setOption'] = options.add.toJS
+    ..['dispose'] = () {
+      disposals++;
+    }.toJS
+    ..['on'] = (JSString event, JSFunction listener) {
+      listeners[event.toDart] = listener;
+    }.toJS;
 }

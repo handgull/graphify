@@ -6,8 +6,7 @@ import 'package:graphify/src/controller/interface.dart' as controller_interface;
 import 'package:graphify/src/controller/js_methods.dart';
 import 'package:web/web.dart';
 
-/// The controller for the web: it calls the chart functions `GraphifyView`
-/// installs on the host page's `window`.
+/// Calls the chart functions `GraphifyView` installs on the host page.
 class GraphifyController extends controller_interface.GraphifyController {
   @override
   Future<void> applyOptions(Map<String, dynamic>? options) async {

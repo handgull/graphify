@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2 # Flutter version from mise.toml
+      - uses: jdx/mise-action@v2
 
       - name: Install dependencies
         run: flutter pub get && (cd example && flutter pub get)

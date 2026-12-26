@@ -1,20 +1,18 @@
-// The page must start with its doctype.
-// ignore_for_file: leading_newlines_in_multiline_strings
-
 import 'dart:convert';
 
 import 'package:graphify/src/controller/js_methods.dart';
 import 'package:graphify/src/view/graphify_renderer.dart';
 
-/// The page hosting the chart [id], drawn with [theme] and [renderer], with
-/// [dependencies] inlined if given.
+/// The page hosting the chart [id]; without [dependencies] it uses the scripts
+/// of its parent page.
 String indexHtml({
   required String id,
   String? dependencies,
   Object? theme = 'dark',
   GraphifyRenderer renderer = GraphifyRenderer.canvas,
-}) {
-  return '''<!DOCTYPE html>
+}) =>
+    '''
+<!DOCTYPE html>
     <html>
     <head>
       <meta charset="UTF-8">
@@ -22,8 +20,6 @@ String indexHtml({
       <style>
         html, body {
           background-color: transparent;
-          height: -webkit-fill-available;
-          box-sizing: content-box;
           margin: 0;
           overflow: hidden;
           width: 100%;
@@ -45,4 +41,3 @@ String indexHtml({
     </body>
     </html>
 ''';
-}

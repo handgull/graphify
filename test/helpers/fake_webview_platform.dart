@@ -1,14 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
+import 'package:graphify/src/controller/implements/mobile.dart';
 import 'package:webview_flutter_platform_interface/'
     'webview_flutter_platform_interface.dart';
 
-/// A `webview_flutter` platform that loads nothing and records every call,
-/// so a test can assert on how `GraphifyView` drives its WebView.
-///
-/// Calls the fake does not override hit the platform interface's defaults,
-/// which throw: an unexpected WebView call fails the test.
+/// Loads nothing and records every call. Calls it does not override throw, so
+/// an unexpected one fails the test.
 class FakeWebViewPlatform extends WebViewPlatform {
-  /// Every controller created, in creation order.
   final controllers = <FakeWebViewController>[];
 
   @override
@@ -31,45 +30,38 @@ class FakeWebViewPlatform extends WebViewPlatform {
   ) => FakeNavigationDelegate(params);
 }
 
-/// Registers a fresh [FakeWebViewPlatform] and returns it.
+extension UpdateScript on GraphifyController {
+  /// The script that sends [options] to the chart page.
+  String updateScript([Map<String, dynamic> options = const {}]) =>
+      'window.updateChart("$uid", ${jsonEncode(options)})';
+}
+
 FakeWebViewPlatform registerFakeWebViewPlatform() {
   final platform = FakeWebViewPlatform();
   WebViewPlatform.instance = platform;
   return platform;
 }
 
-/// A WebView controller recording what it was asked to do.
 class FakeWebViewController extends PlatformWebViewController {
-  /// Creates a recording controller.
   FakeWebViewController(super.params) : super.implementation();
 
-  /// The name of every call, in call order.
   final calls = <String>[];
-
-  /// Every script run, in run order.
   final scripts = <String>[];
-
-  /// Runs on every script, after it is recorded: lets a test delay or fail
-  /// [runJavaScript].
-  Future<void> Function(String javaScript)? onRunJavaScript;
-
-  /// The last JavaScript mode set.
+  final channels = <String, JavaScriptChannelParams>{};
   JavaScriptMode? javaScriptMode;
-
-  /// The last background color set.
   Color? backgroundColor;
-
-  /// The last console message handler set.
   void Function(JavaScriptConsoleMessage)? onConsoleMessage;
-
-  /// The last HTML loaded.
   String? html;
-
-  /// The last navigation delegate set.
   FakeNavigationDelegate? navigationDelegate;
 
-  /// Every JavaScript channel added, by name.
-  final channels = <String, JavaScriptChannelParams>{};
+  /// Lets a test delay or fail [runJavaScript].
+  Future<void> Function(String javaScript)? onRunJavaScript;
+
+  /// Posts [message] on the channel [name], as the page's JavaScript does.
+  void postMessage(String name, String message) =>
+      channels[name]!.onMessageReceived(JavaScriptMessage(message: message));
+
+  void finishPageLoad() => navigationDelegate!.onPageFinished!('about:blank');
 
   @override
   Future<void> setJavaScriptMode(JavaScriptMode javaScriptMode) async {
@@ -97,10 +89,6 @@ class FakeWebViewController extends PlatformWebViewController {
     channels[params.name] = params;
   }
 
-  /// Posts [message] on the channel [name], as the page's JavaScript does.
-  void postMessage(String name, String message) =>
-      channels[name]!.onMessageReceived(JavaScriptMessage(message: message));
-
   @override
   Future<void> loadHtmlString(String html, {String? baseUrl}) async {
     calls.add('loadHtmlString');
@@ -126,23 +114,16 @@ class FakeWebViewController extends PlatformWebViewController {
     scripts.add(javaScript);
     await onRunJavaScript?.call(javaScript);
   }
-
-  /// Fires the page-finished callback, as a real WebView does on load.
-  void finishPageLoad() => navigationDelegate!.onPageFinished!('about:blank');
 }
 
-/// A navigation delegate keeping the callbacks it was handed.
 class FakeNavigationDelegate extends PlatformNavigationDelegate {
-  /// Creates a recording delegate.
   FakeNavigationDelegate(super.params) : super.implementation();
 
-  /// The page-finished callback, once set.
   PageEventCallback? onPageFinished;
 
   @override
-  Future<void> setOnPageFinished(PageEventCallback onPageFinished) async {
-    this.onPageFinished = onPageFinished;
-  }
+  Future<void> setOnPageFinished(PageEventCallback onPageFinished) async =>
+      this.onPageFinished = onPageFinished;
 }
 
 class _FakeWebViewWidget extends PlatformWebViewWidget {

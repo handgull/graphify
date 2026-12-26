@@ -5,29 +5,25 @@ import 'package:flutter/foundation.dart';
 import 'package:graphify/src/utils/echarts_gl.dart';
 import 'package:graphify/src/utils/uid.dart';
 
-/// Drives one chart: pushes new options to it, reports its events and
-/// releases it.
+/// Drives one chart: updates it, reports its events and releases it.
 abstract class GraphifyController {
-  /// Creates a controller bound to a fresh, random [uid].
-  GraphifyController() : uid = UID.generate();
-
-  /// Identifies the chart instance on the JavaScript side.
-  final String uid;
+  /// Identifies the chart on the JavaScript side.
+  final String uid = UID.generate();
 
   final _loaded = Completer<void>();
   var _echartsGl = false;
   final _events = StreamController<Map<String, dynamic>>.broadcast();
 
-  /// The chart's events: every click, with the fields echarts reports
-  /// (`componentType`, `seriesName`, `dataIndex`, `value`...), plus any JSON
-  /// object the page posts itself.
+  /// Every click, with the fields echarts reports (`componentType`,
+  /// `seriesName`, `dataIndex`, `value`...), plus any JSON object the page
+  /// posts itself.
   Stream<Map<String, dynamic>> get chartClickedEvent => _events.stream;
 
-  /// Replaces the chart options; `null` stands for an empty option set.
+  /// Merges [options] into the chart's; `null` stands for an empty set.
   ///
   /// Updates sent before the chart page has loaded wait for it, in order.
-  /// Options using echarts-gl fail unless the chart loaded it: see
-  /// `GraphifyView.echartsGl`.
+  /// Throws a [StateError] if [options] use echarts-gl and the chart did not
+  /// load it: see `GraphifyView.echartsGl`.
   Future<void> update(Map<String, dynamic>? options) async {
     await _loaded.future;
     if (!_echartsGl && needsEchartsGl(options)) {
@@ -45,42 +41,35 @@ abstract class GraphifyController {
     unawaited(_events.close());
   }
 
-  /// Called by `GraphifyView` each time the chart page loads, telling
-  /// whether it loaded echarts-gl: applies [initialOptions], then, the first
-  /// time, the updates waiting for the page.
+  /// Called by `GraphifyView` each time the chart page loads, with or without
+  /// [echartsGl]: applies [initialOptions], then the updates waiting for it.
   void onPageLoaded(
     Map<String, dynamic>? initialOptions, {
     bool echartsGl = false,
   }) {
     _echartsGl = echartsGl;
-    // Each call sends its script at once: the initial options go out before
-    // the waiting updates, which only resume once the page is marked loaded.
+    // Sent synchronously, so before the updates waiting for `_loaded`.
     unawaited(applyOptions(initialOptions));
-    if (!_loaded.isCompleted) {
-      _loaded.complete();
-    }
+    if (!_loaded.isCompleted) _loaded.complete();
   }
 
-  /// Called by `GraphifyView` with each message the chart page posts:
-  /// anything but a JSON object is dropped.
+  /// Called by `GraphifyView` with each message the chart page posts; all but
+  /// JSON objects are dropped.
   void onChartClick(String message) {
-    final Object? event;
     try {
-      event = jsonDecode(message);
+      final event = jsonDecode(message);
+      if (event is Map<String, dynamic> && !_events.isClosed) {
+        _events.add(event);
+      }
     } on FormatException {
-      return;
-    }
-    if (event is Map<String, dynamic> && !_events.isClosed) {
-      _events.add(event);
+      // Not JSON.
     }
   }
 
-  /// Sends [options] to the loaded chart, starting the call synchronously so
-  /// calls reach the page in the order they were made.
+  /// Must send [options] synchronously, so calls reach the page in order.
   @protected
   Future<void> applyOptions(Map<String, dynamic>? options);
 
-  /// Disposes the loaded chart.
   @protected
   Future<void> disposeChart();
 }

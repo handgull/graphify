@@ -1,11 +1,14 @@
 @TestOn('browser')
 library;
 
+import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphify/src/controller/implements/web.dart';
+
+import '../../fixtures/payloads/chart_options_fixture_factory.dart';
 
 void main() {
   late List<List<String>> calls;
@@ -22,42 +25,31 @@ void main() {
     controller = GraphifyController();
   });
 
-  group('[GraphifyController.update] on the web', () {
-    test(
-      'waits for the page, then calls window.updateChart in order',
-      () async {
-        final update = controller.update({
-          'series': [1, 2],
-        });
-        await pumpEventQueue();
-        expect(calls, isEmpty);
+  test('[GraphifyController] waits for the page, then calls window.updateChart '
+      'in order', () async {
+    final options = ChartOptionsFixture.factory().make();
+    final update = controller.update(options);
+    await pumpEventQueue();
+    expect(calls, isEmpty);
 
-        controller.onPageLoaded(null);
-        await update;
+    controller.onPageLoaded(null);
+    await update;
 
-        expect(calls, [
-          ['updateChart', controller.uid, '{}'],
-          ['updateChart', controller.uid, '{"series":[1,2]}'],
-        ]);
-      },
-    );
+    expect(calls, [
+      ['updateChart', controller.uid, '{}'],
+      ['updateChart', controller.uid, jsonEncode(options)],
+    ]);
   });
 
-  group('[GraphifyController.dispose] on the web', () {
-    test('calls window.disposeChart once the page has loaded', () async {
-      controller
-        ..onPageLoaded(null)
-        ..dispose();
-      await pumpEventQueue();
+  test('[GraphifyController] calls window.disposeChart only once the page has '
+      'loaded', () async {
+    controller.dispose();
+    await pumpEventQueue();
+    expect(calls, isEmpty);
 
-      expect(calls.last, ['disposeChart', controller.uid]);
-    });
+    controller.onPageLoaded(null);
+    await pumpEventQueue();
 
-    test('calls nothing for a page that never loaded', () async {
-      controller.dispose();
-      await pumpEventQueue();
-
-      expect(calls, isEmpty);
-    });
+    expect(calls.last, ['disposeChart', controller.uid]);
   });
 }

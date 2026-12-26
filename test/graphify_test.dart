@@ -7,20 +7,15 @@ import 'package:graphify/src/controller/implements/mobile.dart' as mobile;
 import 'package:graphify/src/view/implements/mobile.dart' as mobile;
 
 void main() {
-  group('[graphify] on dart:io platforms', () {
-    test('exports the WebView controller', () {
-      expect(GraphifyController(), isA<mobile.GraphifyController>());
-    });
+  test('[graphify] exports the WebView controller and view on dart:io', () {
+    expect(GraphifyController(), isA<mobile.GraphifyController>());
+    expect(const GraphifyView(), isA<mobile.GraphifyView>());
+  });
 
-    test('exports the WebView view', () {
-      expect(const GraphifyView(), isA<mobile.GraphifyView>());
-    });
-
-    test('exports the renderers', () {
-      expect(GraphifyRenderer.values, [
-        GraphifyRenderer.canvas,
-        GraphifyRenderer.svg,
-      ]);
-    });
+  test('[graphify] exports the renderers', () {
+    expect(GraphifyRenderer.values, [
+      GraphifyRenderer.canvas,
+      GraphifyRenderer.svg,
+    ]);
   });
 }

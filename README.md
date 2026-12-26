@@ -21,76 +21,75 @@
 > [Pub.dev](https://pub.dev/packages/graphify) <br />
 
 ## Content
-> [Features](/README.md#features) <br />
-> [Installation](/README.md#installation) <br />
-> [Quick Start](/README.md#quick-start) <br />
-> [Basic Example](/README.md#basic-example) <br />
-> [Parameters and Settings](/README.md#parameters-and-settings) <br />
-> [License](/README.md#license) <br />
-> [Contributing](/README.md#contributing) <br />
+> [Features](#features) <br />
+> [Installation](#installation) <br />
+> [Quick Start](#quick-start) <br />
+> [Parameters and Settings](#parameters-and-settings) <br />
+> [Documentation and Support](#documentation-and-support) <br />
+> [License](#license) <br />
+> [Contributing](#contributing) <br />
 
 
 ## Features
 
 - **Apache ECharts Integration:** Leverage the full power of Apache ECharts directly within your Flutter app.
-- **Flexible Configuration:** Pass chart configurations as JSON to render interactive visualizations.
-- **All ECharts Features:** You can find [here](https://echarts.apache.org/en/feature.html) eCharts features
+- **Flexible Configuration:** Pass chart configurations as JSON-like maps to render interactive visualizations.
+- **All ECharts Features:** See [what ECharts can do](https://echarts.apache.org/en/feature.html).
 
 
 ## Installation
-How quickly you can install the package you can find [here](https://pub.dev/packages/graphify/install).
+```sh
+flutter pub add graphify
+```
 
 ## Quick Start
-### Importing the Package
-Import the package into your Dart file:
-
-```dart
-import 'package:graphify/graphify.dart';
-```
 ### Basic Example
-Below is a minimal example demonstrating how to display a bar chart:
+A bar chart:
 ```dart
-class BasicBarChart extends StatefulWidget {
+import 'package:flutter/widgets.dart';
+import 'package:graphify/graphify.dart';
+
+class BasicBarChart extends StatelessWidget {
   const BasicBarChart({super.key});
 
   @override
-  State<BasicBarChart> createState() => _BasicBarChartState();
-}
-
-class _BasicBarChartState extends State<BasicBarChart> {
-
-  final controller = GraphifyController();
-
-  @override
   Widget build(BuildContext context) {
-    return GraphifyView(
-      controller: controller,
-      initialOptions: const {
-        "xAxis": {
-          "type": "category",
-          "data": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    return const GraphifyView(
+      initialOptions: {
+        'xAxis': {
+          'type': 'category',
+          'data': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
         },
-        "yAxis": {
-          "type": "value"
-        },
-        "series": [
+        'yAxis': {'type': 'value'},
+        'series': [
           {
-            "data": [120, 200, 150, 80, 70, 110, 130],
-            "type": "bar"
-          }
-        ]
+            'type': 'bar',
+            'data': [120, 200, 150, 80, 70, 110, 130],
+          },
+        ],
       },
     );
   }
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
 }
 ```
+
+### Updating the chart
+Give the view a `GraphifyController`, held by your `State`, and dispose it with the `State`:
+```dart
+final controller = GraphifyController();
+
+GraphifyView(controller: controller, initialOptions: options);
+
+await controller.update({
+  'series': [
+    {'data': [90, 120, 210, 60, 100, 80, 150]},
+  ],
+});
+
+controller.dispose();
+```
+
+The [example app](https://github.com/warioddly/graphify/tree/main/example) has more charts.
 
 ## Parameters and Settings
 `initialOptions` and `controller.update(...)` take the chart's [ECharts options](https://echarts.apache.org/en/option.html#title) as a JSON-like map. Updates sent before the chart has loaded wait for it and apply in order.
@@ -98,6 +97,8 @@ class _BasicBarChartState extends State<BasicBarChart> {
 - `theme`: a registered theme name (`'dark'`, the default, or `'default'`), a theme object, or `null`.
 - `renderer`: `GraphifyRenderer.canvas` (the default) or `GraphifyRenderer.svg`.
 - `echartsGl`: loads echarts-gl (3D and GL components and series). Charts whose `initialOptions` use them load it on their own; set it when they only arrive later, through `controller.update(...)`.
+- `onCreated`: called once the chart is ready to be driven by its controller.
+- `onConsoleMessage`: receives the chart page's console messages (errors only, on the web).
 
 ### Chart events
 `controller.chartClickedEvent` streams every click, with the fields ECharts reports (`componentType`, `seriesName`, `name`, `dataIndex`, `value`...):
@@ -107,11 +108,10 @@ controller.chartClickedEvent.listen((event) => print(event['name']));
 ```
 
 ### Platforms
-Android, iOS, macOS and web. Graphify renders through [`webview_flutter`](https://pub.dev/packages/webview_flutter), which has no Windows or Linux implementation: an app targeting those can add one that implements its platform interface.
+Android, iOS, macOS and web. Outside the web, Graphify renders through [`webview_flutter`](https://pub.dev/packages/webview_flutter), which has no Windows or Linux implementation: an app targeting those can add one that implements its platform interface.
 
 ## Documentation and Support
-Refer to the Apache ECharts Documentation for detailed configuration options and features.
-For source code, issue tracking, and contributions, visit the GitHub repository.
+See the [ECharts documentation](https://echarts.apache.org/en/option.html) for every option, and the [GitHub repository](https://github.com/warioddly/graphify) for source code, issues and contributions.
 
 ## License
 This project is licensed under the [MIT License](https://github.com/warioddly/graphify/blob/main/LICENSE).

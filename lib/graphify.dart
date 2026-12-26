@@ -1,5 +1,4 @@
-/// Apache ECharts charts for Flutter, rendered in a WebView on mobile and
-/// in an iframe on the web.
+/// Apache ECharts for Flutter: a WebView on mobile, an iframe on the web.
 library;
 
 export 'src/controller/implements/facade.dart'

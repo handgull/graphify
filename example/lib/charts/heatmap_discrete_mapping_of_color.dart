@@ -1,419 +1,116 @@
 import 'dart:math';
 
 import 'package:graphify/graphify.dart';
+import 'package:graphify_example/utils/helpers.dart';
 import 'package:material_ui/material_ui.dart';
 
-class _Grad {
-  _Grad(this.x, this.y, this.z);
-  final double x;
-  final double y;
-  final double z;
-
-  double dot2(double x, double y) => this.x * x + this.y * y;
-}
-
-class _NoiseHelper {
-  _NoiseHelper() {
-    // Инициализируем таблицы с начальным seed = 0.
-    seed(0);
-  }
-  final List<_Grad> grad3 = [
-    _Grad(1, 1, 0),
-    _Grad(-1, 1, 0),
-    _Grad(1, -1, 0),
-    _Grad(-1, -1, 0),
-    _Grad(1, 0, 1),
-    _Grad(-1, 0, 1),
-    _Grad(1, 0, -1),
-    _Grad(-1, 0, -1),
-    _Grad(0, 1, 1),
-    _Grad(0, -1, 1),
-    _Grad(0, 1, -1),
-    _Grad(0, -1, -1),
-  ];
-
-  final List<int> p = [
-    151,
-    160,
-    137,
-    91,
-    90,
-    15,
-    131,
-    13,
-    201,
-    95,
-    96,
-    53,
-    194,
-    233,
-    7,
-    225,
-    140,
-    36,
-    103,
-    30,
-    69,
-    142,
-    8,
-    99,
-    37,
-    240,
-    21,
-    10,
-    23,
-    190,
-    6,
-    148,
-    247,
-    120,
-    234,
-    75,
-    0,
-    26,
-    197,
-    62,
-    94,
-    252,
-    219,
-    203,
-    117,
-    35,
-    11,
-    32,
-    57,
-    177,
-    33,
-    88,
-    237,
-    149,
-    56,
-    87,
-    174,
-    20,
-    125,
-    136,
-    171,
-    168,
-    68,
-    175,
-    74,
-    165,
-    71,
-    134,
-    139,
-    48,
-    27,
-    166,
-    77,
-    146,
-    158,
-    231,
-    83,
-    111,
-    229,
-    122,
-    60,
-    211,
-    133,
-    230,
-    220,
-    105,
-    92,
-    41,
-    55,
-    46,
-    245,
-    40,
-    244,
-    102,
-    143,
-    54,
-    65,
-    25,
-    63,
-    161,
-    1,
-    216,
-    80,
-    73,
-    209,
-    76,
-    132,
-    187,
-    208,
-    89,
-    18,
-    169,
-    200,
-    196,
-    135,
-    130,
-    116,
-    188,
-    159,
-    86,
-    164,
-    100,
-    109,
-    198,
-    173,
-    186,
-    3,
-    64,
-    52,
-    217,
-    226,
-    250,
-    124,
-    123,
-    5,
-    202,
-    38,
-    147,
-    118,
-    126,
-    255,
-    82,
-    85,
-    212,
-    207,
-    206,
-    59,
-    227,
-    47,
-    16,
-    58,
-    17,
-    182,
-    189,
-    28,
-    42,
-    223,
-    183,
-    170,
-    213,
-    119,
-    248,
-    152,
-    2,
-    44,
-    154,
-    163,
-    70,
-    221,
-    153,
-    101,
-    155,
-    167,
-    43,
-    172,
-    9,
-    129,
-    22,
-    39,
-    253,
-    19,
-    98,
-    108,
-    110,
-    79,
-    113,
-    224,
-    232,
-    178,
-    185,
-    112,
-    104,
-    218,
-    246,
-    97,
-    228,
-    251,
-    34,
-    242,
-    193,
-    238,
-    210,
-    144,
-    12,
-    191,
-    179,
-    162,
-    241,
-    81,
-    51,
-    145,
-    235,
-    249,
-    14,
-    239,
-    107,
-    49,
-    192,
-    214,
-    31,
-    181,
-    199,
-    106,
-    157,
-    184,
-    84,
-    204,
-    176,
-    115,
-    121,
-    50,
-    45,
-    127,
-    4,
-    150,
-    254,
-    138,
-    236,
-    205,
-    93,
-    222,
-    114,
-    67,
-    29,
-    24,
-    72,
-    243,
-    141,
-    128,
-    195,
-    78,
-    66,
-    215,
-    61,
-    156,
-    180,
-  ];
-
-  List<int> perm = List.filled(512, 0);
-  List<_Grad> gradP = List.filled(512, _Grad(0, 0, 0));
-
-  /// Функция для установки seed.
-  void seed(num seedVal) {
-    var s = seedVal.toDouble();
-
-    if (s > 0 && s < 1) {
-      s *= 65536;
-    }
-    var intSeed = s.floor();
-    if (intSeed < 256) {
-      intSeed |= intSeed << 8;
-    }
-    for (var i = 0; i < 256; i++) {
-      int v;
-      if ((i & 1) == 1) {
-        v = p[i] ^ (intSeed & 255);
-      } else {
-        v = p[i] ^ ((intSeed >> 8) & 255);
-      }
-      perm[i] = v;
-      perm[i + 256] = v;
-      gradP[i] = grad3[v % 12];
-      gradP[i + 256] = gradP[i];
-    }
-  }
-
-  double fade(double t) {
-    return t * t * t * (t * (t * 6 - 15) + 10);
-  }
-
-  double lerp(double a, double b, double t) {
-    return (1 - t) * a + t * b;
-  }
-
-  /// 2D Perlin Noise
-  double perlin2(double xIn, double yIn) {
-    var X = xIn.floor();
-    var Y = yIn.floor();
-    final x = xIn - X;
-    final y = yIn - Y;
-    X = X & 255;
-    Y = Y & 255;
-    final n00 = gradP[X + perm[Y]].dot2(x, y);
-    final n01 = gradP[X + perm[Y + 1]].dot2(x, y - 1);
-    final n10 = gradP[X + 1 + perm[Y]].dot2(x - 1, y);
-    final n11 = gradP[X + 1 + perm[Y + 1]].dot2(x - 1, y - 1);
-    final u = fade(x);
-    final v = fade(y);
-    return lerp(lerp(n00, n10, u), lerp(n01, n11, u), v);
-  }
-}
-
-class HeatmapDiscreteMappingOfColor extends StatefulWidget {
+class HeatmapDiscreteMappingOfColor extends StatelessWidget {
   const HeatmapDiscreteMappingOfColor({super.key});
 
   @override
-  State<HeatmapDiscreteMappingOfColor> createState() =>
-      _HeatmapDiscreteMappingOfColorState();
+  Widget build(BuildContext context) {
+    final noise = _PerlinNoise(Random().nextInt(65536));
+
+    return GraphifyView(
+      initialOptions: {
+        'tooltip': const <String, dynamic>{},
+        'grid': const {'right': 140, 'left': 40},
+        'xAxis': {'type': 'category', 'data': List.generate(201, (i) => i)},
+        'yAxis': {'type': 'category', 'data': List.generate(100, (i) => i)},
+        'visualMap': const {
+          'type': 'piecewise',
+          'min': 0,
+          'max': 1,
+          'left': 'right',
+          'top': 'center',
+          'calculable': true,
+          'realtime': false,
+          'splitNumber': 8,
+          'inRange': {'color': blueToRed},
+        },
+        'series': [
+          {
+            'name': 'Gaussian',
+            'type': 'heatmap',
+            'data': [
+              for (var x = 0; x <= 200; x++)
+                for (var y = 0; y <= 100; y++)
+                  [x, y, noise.at(x / 40, y / 20) + 0.5],
+            ],
+            'emphasis': const {
+              'itemStyle': {'borderColor': '#333', 'borderWidth': 1},
+            },
+            'progressive': 1000,
+            'animation': false,
+          },
+        ],
+      },
+    );
+  }
 }
 
-class _HeatmapDiscreteMappingOfColorState
-    extends State<HeatmapDiscreteMappingOfColor> {
-  // The view reads initialOptions once: build the 20k points once too.
-  late final Map<String, dynamic> _option = _buildOption();
+final List<int> _permutation = decodeList('''
+[151,160,137,91,90,15,131,13,201,95,96,53,194,233,7,225,140,36,103,30,69,142,8,
+99,37,240,21,10,23,190,6,148,247,120,234,75,0,26,197,62,94,252,219,203,117,35,
+11,32,57,177,33,88,237,149,56,87,174,20,125,136,171,168,68,175,74,165,71,134,
+139,48,27,166,77,146,158,231,83,111,229,122,60,211,133,230,220,105,92,41,55,46,
+245,40,244,102,143,54,65,25,63,161,1,216,80,73,209,76,132,187,208,89,18,169,
+200,196,135,130,116,188,159,86,164,100,109,198,173,186,3,64,52,217,226,250,124,
+123,5,202,38,147,118,126,255,82,85,212,207,206,59,227,47,16,58,17,182,189,28,
+42,223,183,170,213,119,248,152,2,44,154,163,70,221,153,101,155,167,43,172,9,
+129,22,39,253,19,98,108,110,79,113,224,232,178,185,112,104,218,246,97,228,251,
+34,242,193,238,210,144,12,191,179,162,241,81,51,145,235,249,14,239,107,49,192,
+214,31,181,199,106,157,184,84,204,176,115,121,50,45,127,4,150,254,138,236,205,
+93,222,114,67,29,24,72,243,141,128,195,78,66,215,61,156,180]
+''');
 
-  Map<String, dynamic> _buildOption() {
-    final noise = _NoiseHelper()..seed(Random().nextDouble());
-    final data = [
-      for (var i = 0; i <= 200; i++)
-        for (var j = 0; j <= 100; j++)
-          // Вычисляем значение шума и сдвигаем его на 0.5
-          [i.toDouble(), j.toDouble(), noise.perlin2(i / 40.0, j / 20.0) + 0.5],
-    ];
-    final xData = [for (var i = 0; i <= 200; i++) i];
-    final yData = [for (var j = 0; j < 100; j++) j];
+class _PerlinNoise {
+  /// Mixes the two bytes of [seed] into the permutation.
+  _PerlinNoise(int seed)
+    : _hashes = [
+        for (final (i, value) in _permutation.indexed)
+          value ^ (i.isOdd ? seed & 255 : seed >> 8),
+      ];
 
-    return {
-      'tooltip': <String, dynamic>{},
-      'grid': {'right': 140, 'left': 40},
-      'xAxis': {'type': 'category', 'data': xData},
-      'yAxis': {'type': 'category', 'data': yData},
-      'visualMap': {
-        'type': 'piecewise',
-        'min': 0,
-        'max': 1,
-        'left': 'right',
-        'top': 'center',
-        'calculable': true,
-        'realtime': false,
-        'splitNumber': 8,
-        'inRange': {
-          'color': [
-            '#313695',
-            '#4575b4',
-            '#74add1',
-            '#abd9e9',
-            '#e0f3f8',
-            '#ffffbf',
-            '#fee090',
-            '#fdae61',
-            '#f46d43',
-            '#d73027',
-            '#a50026',
-          ],
-        },
-      },
-      'series': [
-        {
-          'name': 'Gaussian',
-          'type': 'heatmap',
-          'data': data,
-          'emphasis': {
-            'itemStyle': {'borderColor': '#333', 'borderWidth': 1},
-          },
-          'progressive': 1000,
-          'animation': false,
-        },
-      ],
-    };
+  static const _gradients = [
+    (1, 1),
+    (-1, 1),
+    (1, -1),
+    (-1, -1),
+    (1, 0),
+    (-1, 0),
+    (1, 0),
+    (-1, 0),
+    (0, 1),
+    (0, -1),
+    (0, 1),
+    (0, -1),
+  ];
+
+  final List<int> _hashes;
+
+  double at(double x, double y) {
+    final (left, top) = (x.floor(), y.floor());
+    final (dx, dy) = (x - left, y - top);
+    final u = _fade(dx);
+    return _lerp(
+      _lerp(_corner(left, top, dx, dy), _corner(left + 1, top, dx - 1, dy), u),
+      _lerp(
+        _corner(left, top + 1, dx, dy - 1),
+        _corner(left + 1, top + 1, dx - 1, dy - 1),
+        u,
+      ),
+      _fade(dy),
+    );
   }
 
-  @override
-  Widget build(BuildContext context) => GraphifyView(initialOptions: _option);
+  double _corner(int x, int y, double dx, double dy) {
+    final hash = _hashes[(x + _hashes[y & 255]) & 255];
+    final (gradientX, gradientY) = _gradients[hash % 12];
+    return gradientX * dx + gradientY * dy;
+  }
+
+  double _fade(double t) => t * t * t * (t * (t * 6 - 15) + 10);
+
+  double _lerp(double a, double b, double t) => (1 - t) * a + t * b;
 }

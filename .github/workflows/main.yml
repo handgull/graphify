@@ -1,4 +1,4 @@
-name: Deploy 
+name: Deploy
 
 on:
   push:
@@ -7,27 +7,20 @@ on:
 
 jobs:
   dependencies:
-    name: Build 
+    name: Build
     runs-on: ubuntu-latest
     env:
       GITHUB_TOKEN: ${{ secrets.TOKEN }}
       USERNAME: warioddly
     steps:
       - uses: actions/checkout@v3
-      - uses: jdx/mise-action@v2 # Flutter version from mise.toml
+      - uses: jdx/mise-action@v2
 
       - name: Run Flutter build
         run: |
-          # Enable web config in flutter
           flutter config --enable-web
-
-          # Go to example dir
           cd example
-          
-          # Get project dependencies
           flutter pub get
-          
-          # Build project
           flutter build web --release --wasm --base-href="/graphify/"
 
       - name: Deploy to Github Pages

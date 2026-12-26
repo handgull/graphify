@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:graphify_example/charts/bar_3d_chart.dart';
 import 'package:graphify_example/charts/bar_chart_with_negative_values.dart';
 import 'package:graphify_example/charts/basic_area_chart.dart';
@@ -23,9 +21,7 @@ import 'package:graphify_example/charts/world_population.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+void main() => runApp(const MyApp());
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -59,62 +55,53 @@ class MyApp extends StatelessWidget {
       title: 'Graphify Examples',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(primarySwatch: Colors.blue, brightness: Brightness.dark),
-      home: SafeArea(
-        child: Builder(
-          builder: (context) {
-            return Scaffold(
-              appBar: AppBar(
-                title: const Text('Graphify Examples'),
-                centerTitle: true,
-              ),
-              body: ListView(
-                children: [
-                  for (final entry in charts.entries)
-                    ListTile(
-                      title: Text(entry.key),
-                      onTap: () => _showChart(context, entry.key, entry.value),
-                    ),
-                ],
-              ),
-              floatingActionButton: FloatingActionButton(
-                onPressed: () => showModalBottomSheet<void>(
-                  context: context,
-                  useSafeArea: true,
-                  builder: (context) {
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ListTile(
-                          title: const Text('Open Source Code'),
-                          onTap: () => unawaited(
-                            launchUrlString(
-                              'https://github.com/warioddly/graphify',
-                            ),
-                          ),
-                        ),
-                        ListTile(
-                          title: const Text('Pub.dev'),
-                          onTap: () => unawaited(
-                            launchUrlString(
-                              'https://pub.dev/packages/graphify',
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                child: const Icon(Icons.code),
-              ),
-            );
-          },
-        ),
+      home: const SafeArea(child: _HomePage()),
+    );
+  }
+}
+
+class _HomePage extends StatelessWidget {
+  const _HomePage();
+
+  static const _links = {
+    'Open Source Code': 'https://github.com/warioddly/graphify',
+    'Pub.dev': 'https://pub.dev/packages/graphify',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Graphify Examples'), centerTitle: true),
+      body: ListView(
+        children: [
+          for (final MapEntry(key: title, value: chart) in MyApp.charts.entries)
+            ListTile(
+              title: Text(title),
+              onTap: () => _showChart(context, title, chart),
+            ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showLinks(context),
+        child: const Icon(Icons.code),
       ),
     );
   }
 
-  void _showChart(BuildContext context, String title, Widget chart) =>
-      showModalBottomSheet<void>(
+  Future<void> _showLinks(BuildContext context) => showModalBottomSheet(
+    context: context,
+    useSafeArea: true,
+    builder: (context) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final MapEntry(key: title, value: url) in _links.entries)
+          ListTile(title: Text(title), onTap: () => launchUrlString(url)),
+      ],
+    ),
+  );
+
+  Future<void> _showChart(BuildContext context, String title, Widget chart) =>
+      showModalBottomSheet(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,

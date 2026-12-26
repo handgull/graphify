@@ -3,97 +3,55 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphify/graphify.dart';
 
+import '../../../fixtures/models/graphify_linear_gradient_fixture_factory.dart';
+import '../../../fixtures/models/graphify_radial_gradient_fixture_factory.dart';
+
 void main() {
-  const red = Color(0xFFFF0000);
-  const blue = Color(0xFF0000FF);
-  const stops = [
-    GraphifyGradientColorStop(offset: 0, color: red),
-    GraphifyGradientColorStop(offset: 1, color: blue),
-  ];
-  const stopsJson = [
-    {'offset': 0, 'color': 'rgba(255, 0, 0, ${1.0})'},
-    {'offset': 1, 'color': 'rgba(0, 0, 255, ${1.0})'},
-  ];
+  test('[GraphifyGradientColorStop] serializes its color as CSS rgba', () {
+    const stop = GraphifyGradientColorStop(
+      offset: 0.25,
+      color: Color(0xFFFF0000),
+    );
 
-  group('[GraphifyGradientColorStop.toJson]', () {
-    test('serializes the offset and the color as CSS rgba', () {
-      expect(
-        const GraphifyGradientColorStop(offset: 0.25, color: red).toJson(),
-        {'offset': 0.25, 'color': 'rgba(255, 0, 0, ${1.0})'},
-      );
+    expect(stop.toJson(), {'offset': 0.25, 'color': 'rgba(255, 0, 0, ${1.0})'});
+  });
+
+  test('[GraphifyLinearGradient] runs left to right with no stops by '
+      'default', () {
+    expect(const GraphifyLinearGradient().toJson(), {
+      'type': 'linear',
+      'colorStops': <Object>[],
+      'global': false,
+      'x': 0,
+      'y': 0,
+      'x2': 1,
+      'y2': 0,
     });
   });
 
-  group('[GraphifyLinearGradient]', () {
-    test('runs left to right with no stops by default', () {
-      expect(const GraphifyLinearGradient().toJson(), {
-        'type': 'linear',
-        'colorStops': <Object>[],
-        'global': false,
-        'x': 0,
-        'y': 0,
-        'x2': 1,
-        'y2': 0,
-      });
-    });
+  test('[GraphifyLinearGradient] serializes every field it is given', () {
+    final (gradient, json) = GraphifyLinearGradientFixture.factory()
+        .makeWithJson();
 
-    test('serializes every field it is given', () {
-      expect(
-        const GraphifyLinearGradient(
-          x: 0.1,
-          y: 0.2,
-          x2: 0.3,
-          y2: 0.4,
-          colorStops: stops,
-          global: true,
-          id: 7,
-        ).toJson(),
-        {
-          'id': 7,
-          'type': 'linear',
-          'colorStops': stopsJson,
-          'global': true,
-          'x': 0.1,
-          'y': 0.2,
-          'x2': 0.3,
-          'y2': 0.4,
-        },
-      );
+    expect(gradient.toJson(), json);
+  });
+
+  test('[GraphifyRadialGradient] is centered with a half radius and no stops '
+      'by default', () {
+    expect(const GraphifyRadialGradient().toJson(), {
+      'type': 'radial',
+      'colorStops': <Object>[],
+      'global': false,
+      'x': 0.5,
+      'y': 0.5,
+      'r': 0.5,
     });
   });
 
-  group('[GraphifyRadialGradient]', () {
-    test('is centered with a half radius and no stops by default', () {
-      expect(const GraphifyRadialGradient().toJson(), {
-        'type': 'radial',
-        'colorStops': <Object>[],
-        'global': false,
-        'x': 0.5,
-        'y': 0.5,
-        'r': 0.5,
-      });
-    });
+  test('[GraphifyRadialGradient] serializes every field it is given', () {
+    final (gradient, json) = GraphifyRadialGradientFixture.factory()
+        .makeWithJson();
 
-    test('serializes every field it is given', () {
-      expect(
-        const GraphifyRadialGradient(
-          x: 0.1,
-          y: 0.2,
-          r: 0.3,
-          colorStops: stops,
-          global: true,
-          id: 3,
-        ).toJson(),
-        {
-          'id': 3,
-          'type': 'radial',
-          'colorStops': stopsJson,
-          'global': true,
-          'x': 0.1,
-          'y': 0.2,
-          'r': 0.3,
-        },
-      );
-    });
+    expect(gradient.toJson(), json);
   });
 }

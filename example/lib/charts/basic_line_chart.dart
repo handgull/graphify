@@ -1,38 +1,16 @@
-import 'dart:async';
-
-import 'package:graphify/graphify.dart';
 import 'package:graphify_example/utils/helpers.dart';
+import 'package:graphify_example/utils/live_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
-class BasicLineChart extends StatefulWidget {
+class BasicLineChart extends StatelessWidget {
   const BasicLineChart({super.key});
 
   @override
-  State<BasicLineChart> createState() => _BasicLineChartState();
-}
-
-class _BasicLineChartState extends State<BasicLineChart> {
-  final controller = GraphifyController();
-  Timer? timer;
-
-  @override
-  void initState() {
-    super.initState();
-    timer = Timer.periodic(const Duration(seconds: 2), (_) {
-      unawaited(
-        controller.update({
-          'series': [
-            {'data': Helper.randomData(7, 300)},
-          ],
-        }),
-      );
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return GraphifyView(
-      controller: controller,
+    return LiveChart(
+      nextSeries: () => [
+        {'data': randomData(7, 300)},
+      ],
       onConsoleMessage: (message) => debugPrint('[ERROR] $message'),
       initialOptions: const {
         'backgroundColor': 'transparent',
@@ -49,12 +27,5 @@ class _BasicLineChartState extends State<BasicLineChart> {
         ],
       },
     );
-  }
-
-  @override
-  void dispose() {
-    timer?.cancel();
-    controller.dispose();
-    super.dispose();
   }
 }

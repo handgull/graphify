@@ -1,7 +1,5 @@
-import 'dart:async';
-
-import 'package:graphify/graphify.dart';
 import 'package:graphify_example/utils/helpers.dart';
+import 'package:graphify_example/utils/live_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BasicBarChart extends StatefulWidget {
@@ -12,35 +10,19 @@ class BasicBarChart extends StatefulWidget {
 }
 
 class _BasicBarChartState extends State<BasicBarChart> {
-  final controller = GraphifyController();
   var _chartCreated = false;
-  Timer? timer;
-
-  @override
-  void initState() {
-    super.initState();
-    timer = Timer.periodic(const Duration(seconds: 2), (_) {
-      unawaited(
-        controller.update({
-          'series': [
-            {'data': Helper.randomData(7, 300)},
-          ],
-        }),
-      );
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        GraphifyView(
-          controller: controller,
+        LiveChart(
+          nextSeries: () => [
+            {'data': randomData(7, 300)},
+          ],
           onCreated: () async {
             await Future<void>.delayed(const Duration(milliseconds: 400));
-            setState(() {
-              _chartCreated = true;
-            });
+            if (mounted) setState(() => _chartCreated = true);
           },
           initialOptions: const {
             'backgroundColor': 'transparent',
@@ -57,7 +39,6 @@ class _BasicBarChartState extends State<BasicBarChart> {
             ],
           },
         ),
-
         if (!_chartCreated)
           const Positioned.fill(
             child: ColoredBox(
@@ -74,12 +55,5 @@ class _BasicBarChartState extends State<BasicBarChart> {
           ),
       ],
     );
-  }
-
-  @override
-  void dispose() {
-    timer?.cancel();
-    controller.dispose();
-    super.dispose();
   }
 }

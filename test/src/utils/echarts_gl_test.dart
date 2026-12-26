@@ -1,26 +1,29 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphify/src/utils/echarts_gl.dart';
 
+import '../../fixtures/payloads/chart_options_fixture_factory.dart';
+
 void main() {
-  group('[needsEchartsGl]', () {
-    test('is false for no options', () {
-      expect(needsEchartsGl(null), isFalse);
-      expect(needsEchartsGl({}), isFalse);
-    });
+  final plain = ChartOptionsFixture.factory().make();
+  final gl = ChartOptionsFixture.factory().gl().make();
 
-    test('is false for plain echarts options', () {
-      expect(
-        needsEchartsGl({
-          'xAxis': {'type': 'category'},
-          'series': [
-            {'type': 'bar'},
-            {'type': 'line'},
-          ],
-        }),
-        isFalse,
-      );
+  for (final (name, options) in <(String, Map<String, dynamic>?)>[
+    ('no options', null),
+    ('empty options', {}),
+    ('plain echarts options', plain),
+    (
+      'series entries that are not maps',
+      {
+        'series': ['bar3D', 3, null],
+      },
+    ),
+  ]) {
+    test('[needsEchartsGl] is false for $name', () {
+      expect(needsEchartsGl(options), isFalse);
     });
+  }
 
+  for (final (name, options) in <(String, Map<String, dynamic>)>[
     for (final component in [
       'grid3D',
       'xAxis3D',
@@ -30,12 +33,8 @@ void main() {
       'globe',
       'mapbox3D',
       'maptalks3D',
-    ]) {
-      test('is true for the $component component', () {
-        expect(needsEchartsGl({component: <String, dynamic>{}}), isTrue);
-      });
-    }
-
+    ])
+      ('the $component component', {component: <String, dynamic>{}}),
     for (final type in [
       'bar3D',
       'line3D',
@@ -48,58 +47,32 @@ void main() {
       'graphGL',
       'flowGL',
       'linesGL',
-    ]) {
-      test('is true for a $type series', () {
-        expect(
-          needsEchartsGl({
-            'series': [
-              {'type': 'line'},
-              {'type': type},
-            ],
-          }),
-          isTrue,
-        );
-      });
-    }
-
-    test('reads a single series given as a map', () {
-      expect(
-        needsEchartsGl({
-          'series': {'type': 'scatterGL'},
-        }),
-        isTrue,
-      );
-    });
-
-    test('reads timeline base options and option sets', () {
-      expect(
-        needsEchartsGl({
-          'baseOption': {'globe': <String, dynamic>{}},
-        }),
-        isTrue,
-      );
-      expect(
-        needsEchartsGl({
-          'options': [
-            {'title': 'plain'},
-            {
-              'series': [
-                {'type': 'bar3D'},
-              ],
-            },
+    ])
+      (
+        'a $type series',
+        {
+          'series': [
+            {'type': 'line'},
+            {'type': type},
           ],
-        }),
-        isTrue,
-      );
+        },
+      ),
+    (
+      'a single series given as a map',
+      {
+        'series': {'type': 'scatterGL'},
+      },
+    ),
+    ('timeline base options', {'baseOption': gl}),
+    (
+      'a timeline option set',
+      {
+        'options': [plain, gl],
+      },
+    ),
+  ]) {
+    test('[needsEchartsGl] is true for $name', () {
+      expect(needsEchartsGl(options), isTrue);
     });
-
-    test('ignores series entries that are not maps', () {
-      expect(
-        needsEchartsGl({
-          'series': ['bar3D', 3, null],
-        }),
-        isFalse,
-      );
-    });
-  });
+  }
 }

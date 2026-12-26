@@ -9,9 +9,8 @@ import 'package:graphify/src/resources/lib/echarts.gl.min.dart';
 import 'package:graphify/src/view/_interface.dart' as g_view;
 import 'package:webview_flutter/webview_flutter.dart';
 
-/// Renders a chart in a WebView, on `dart:io` platforms.
+/// Renders a chart in a WebView.
 class GraphifyView extends g_view.GraphifyView {
-  /// Creates a chart view.
   const GraphifyView({
     super.key,
     super.controller,
@@ -32,15 +31,14 @@ class _GraphifyViewState extends State<GraphifyView> {
   late final _controller =
       (widget.controller ?? GraphifyController()) as GraphifyController;
   // Built once, so parent rebuilds skip the platform view subtree.
-  late final Widget _view = WebViewWidget(controller: _webView);
+  late final _view = WebViewWidget(controller: _webView);
 
   @override
   void initState() {
     super.initState();
     _controller.connector = _webView;
-    // Fire and forget, one by one: a call a platform lacks must not stop the
-    // page from loading.
-    unawaited(_webView.setJavaScriptMode(JavaScriptMode.unrestricted));
+    // One by one, unawaited: a call the platform lacks must not stop the load.
+    unawaited(_webView.setJavaScriptMode(.unrestricted));
     unawaited(_webView.setBackgroundColor(const Color(0x00000000)));
     unawaited(_webView.setOnConsoleMessage(widget.onConsoleMessage ?? (_) {}));
     unawaited(

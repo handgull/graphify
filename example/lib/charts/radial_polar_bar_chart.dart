@@ -1,38 +1,16 @@
-import 'dart:async';
-
-import 'package:graphify/graphify.dart';
 import 'package:graphify_example/utils/helpers.dart';
+import 'package:graphify_example/utils/live_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
-class RadialPolarBarChart extends StatefulWidget {
+class RadialPolarBarChart extends StatelessWidget {
   const RadialPolarBarChart({super.key});
 
   @override
-  State<RadialPolarBarChart> createState() => _RadialPolarBarChartState();
-}
-
-class _RadialPolarBarChartState extends State<RadialPolarBarChart> {
-  final controller = GraphifyController();
-  Timer? timer;
-
-  @override
-  void initState() {
-    super.initState();
-    timer = Timer.periodic(const Duration(seconds: 2), (_) {
-      unawaited(
-        controller.update({
-          'series': [
-            {'data': Helper.randomData(4, 4)},
-          ],
-        }),
-      );
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return GraphifyView(
-      controller: controller,
+    return LiveChart(
+      nextSeries: () => [
+        {'data': randomData(4, 4)},
+      ],
       initialOptions: const {
         'title': [
           {'text': 'Radial Polar Bar Label Position (middle)'},
@@ -60,12 +38,5 @@ class _RadialPolarBarChartState extends State<RadialPolarBarChart> {
         'animation': false,
       },
     );
-  }
-
-  @override
-  void dispose() {
-    timer?.cancel();
-    controller.dispose();
-    super.dispose();
   }
 }

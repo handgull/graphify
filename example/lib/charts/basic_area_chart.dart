@@ -1,38 +1,17 @@
-import 'dart:async';
-
 import 'package:graphify/graphify.dart';
 import 'package:graphify_example/utils/helpers.dart';
+import 'package:graphify_example/utils/live_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
-class BasicAreaChart extends StatefulWidget {
+class BasicAreaChart extends StatelessWidget {
   const BasicAreaChart({super.key});
 
   @override
-  State<BasicAreaChart> createState() => _BasicAreaChartState();
-}
-
-class _BasicAreaChartState extends State<BasicAreaChart> {
-  final controller = GraphifyController();
-  Timer? timer;
-
-  @override
-  void initState() {
-    super.initState();
-    timer = Timer.periodic(const Duration(seconds: 2), (_) {
-      unawaited(
-        controller.update({
-          'series': [
-            {'data': Helper.randomData(7, 300)},
-          ],
-        }),
-      );
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return GraphifyView(
-      controller: controller,
+    return LiveChart(
+      nextSeries: () => [
+        {'data': randomData(7, 300)},
+      ],
       initialOptions: const {
         'xAxis': {
           'type': 'category',
@@ -62,12 +41,5 @@ class _BasicAreaChartState extends State<BasicAreaChart> {
         ],
       },
     );
-  }
-
-  @override
-  void dispose() {
-    timer?.cancel();
-    controller.dispose();
-    super.dispose();
   }
 }

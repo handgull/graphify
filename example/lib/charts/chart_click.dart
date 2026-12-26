@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:graphify/graphify.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,23 +10,21 @@ class ChartClick extends StatefulWidget {
 
 class _ChartClickState extends State<ChartClick> {
   final controller = GraphifyController();
-  late final StreamSubscription<Map<String, dynamic>> clicks;
-  String clicked = 'Tap a bar';
-
-  @override
-  void initState() {
-    super.initState();
-    clicks = controller.chartClickedEvent.listen(
-      (event) =>
-          setState(() => clicked = '${event['name']}: ${event['value']}'),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Padding(padding: const EdgeInsets.all(16), child: Text(clicked)),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: StreamBuilder(
+            stream: controller.chartClickedEvent,
+            builder: (context, snapshot) => Text(switch (snapshot.data) {
+              {'name': final name, 'value': final value} => '$name: $value',
+              _ => 'Tap a bar',
+            }),
+          ),
+        ),
         Expanded(
           child: GraphifyView(
             controller: controller,
@@ -54,7 +50,6 @@ class _ChartClickState extends State<ChartClick> {
 
   @override
   void dispose() {
-    unawaited(clicks.cancel());
     controller.dispose();
     super.dispose();
   }

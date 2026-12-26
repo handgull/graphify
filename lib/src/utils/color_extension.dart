@@ -1,11 +1,9 @@
-import 'dart:ui' show Color, ColorSpace;
+import 'dart:ui' show Color;
 
-/// CSS serialization of [Color], the form echarts expects.
 extension ColorExtension on Color {
-  /// The color as sRGB `rgba(r, g, b, a)`: channels 0-255, alpha 0-1.
+  /// As CSS `rgba(r, g, b, a)`, converted to sRGB: channels 0-255, alpha 0-1.
   String get toRGBA {
-    // The conversion maps other color spaces into sRGB, clamping as it goes.
-    final c = withValues(colorSpace: ColorSpace.sRGB);
+    final c = withValues(colorSpace: .sRGB);
     return 'rgba(${_byte(c.r)}, ${_byte(c.g)}, ${_byte(c.b)}, ${c.a})';
   }
 

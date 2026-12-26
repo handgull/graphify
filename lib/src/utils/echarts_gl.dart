@@ -23,26 +23,18 @@ const _glSeries = {
   'linesGL',
 };
 
-/// Whether [options] use an echarts-gl component or series, which only work
-/// once echarts-gl is loaded.
+/// Whether [options] use a component or series that needs echarts-gl.
 bool needsEchartsGl(Map<String, dynamic>? options) {
-  if (options == null) {
-    return false;
-  }
-  if (options.keys.any(_glComponents.contains)) {
-    return true;
-  }
-  final series = switch (options['series']) {
-    final List<dynamic> list => list,
-    final single => [single],
-  };
-  if (series.any((s) => s is Map && _glSeries.contains(s['type']))) {
-    return true;
-  }
+  if (options == null) return false;
+  final series = options['series'];
   // Timeline options nest whole option sets.
   final nested = [
     options['baseOption'],
     if (options['options'] case final List<dynamic> list) ...list,
   ];
-  return nested.any((o) => o is Map<String, dynamic> && needsEchartsGl(o));
+  return options.keys.any(_glComponents.contains) ||
+      (series is List ? series : [series]).any(
+        (s) => s is Map && _glSeries.contains(s['type']),
+      ) ||
+      nested.any((o) => o is Map<String, dynamic> && needsEchartsGl(o));
 }

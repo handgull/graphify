@@ -1,52 +1,24 @@
-import 'dart:async';
-
-import 'package:graphify/graphify.dart';
 import 'package:graphify_example/utils/helpers.dart';
+import 'package:graphify_example/utils/live_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
-class StackedAreaChart extends StatefulWidget {
+class StackedAreaChart extends StatelessWidget {
   const StackedAreaChart({super.key});
 
   @override
-  State<StackedAreaChart> createState() => _StackedAreaChartState();
-}
-
-class _StackedAreaChartState extends State<StackedAreaChart> {
-  final controller = GraphifyController();
-  Timer? timer;
-
-  @override
-  void initState() {
-    super.initState();
-    timer = Timer.periodic(const Duration(seconds: 2), (_) {
-      unawaited(
-        controller.update({
-          'series': [
-            {'data': Helper.randomData(7, 300)},
-            {'data': Helper.randomData(7, 300)},
-            {'data': Helper.randomData(7, 300)},
-            {'data': Helper.randomData(7, 300)},
-            {'data': Helper.randomData(7, 300)},
-          ],
-        }),
-      );
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return GraphifyView(
-      controller: controller,
-      initialOptions: const {
-        'title': {'text': 'Stacked Area Chart'},
-        'tooltip': {
+    return LiveChart(
+      nextSeries: () => List.generate(5, (_) => {'data': randomData(7, 300)}),
+      initialOptions: {
+        'title': const {'text': 'Stacked Area Chart'},
+        'tooltip': const {
           'trigger': 'axis',
           'axisPointer': {
             'type': 'cross',
             'label': {'backgroundColor': '#6a7985'},
           },
         },
-        'legend': {
+        'legend': const {
           'data': [
             'Email',
             'Union Ads',
@@ -55,76 +27,45 @@ class _StackedAreaChartState extends State<StackedAreaChart> {
             'Search Engine',
           ],
         },
-        'toolbox': {
+        'toolbox': const {
           'feature': {'saveAsImage': <String, dynamic>{}},
         },
-        'grid': {
+        'grid': const {
           'left': '3%',
           'right': '4%',
           'bottom': '3%',
           'containLabel': true,
         },
-        'xAxis': [
+        'xAxis': const [
           {
             'type': 'category',
             'boundaryGap': false,
             'data': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
           },
         ],
-        'yAxis': [
+        'yAxis': const [
           {'type': 'value'},
         ],
         'series': [
-          {
-            'name': 'Email',
-            'type': 'line',
-            'stack': 'Total',
-            'areaStyle': <String, dynamic>{},
-            'emphasis': {'focus': 'series'},
-            'data': [120, 132, 101, 134, 90, 230, 210],
-          },
-          {
-            'name': 'Union Ads',
-            'type': 'line',
-            'stack': 'Total',
-            'areaStyle': <String, dynamic>{},
-            'emphasis': {'focus': 'series'},
-            'data': [220, 182, 191, 234, 290, 330, 310],
-          },
-          {
-            'name': 'Video Ads',
-            'type': 'line',
-            'stack': 'Total',
-            'areaStyle': <String, dynamic>{},
-            'emphasis': {'focus': 'series'},
-            'data': [150, 232, 201, 154, 190, 330, 410],
-          },
-          {
-            'name': 'Direct',
-            'type': 'line',
-            'stack': 'Total',
-            'areaStyle': <String, dynamic>{},
-            'emphasis': {'focus': 'series'},
-            'data': [320, 332, 301, 334, 390, 330, 320],
-          },
-          {
-            'name': 'Search Engine',
-            'type': 'line',
-            'stack': 'Total',
-            'label': {'show': true, 'position': 'top'},
-            'areaStyle': <String, dynamic>{},
-            'emphasis': {'focus': 'series'},
-            'data': [820, 932, 901, 934, 1290, 1330, 1320],
-          },
+          for (final (name, data) in const [
+            ('Email', [120, 132, 101, 134, 90, 230, 210]),
+            ('Union Ads', [220, 182, 191, 234, 290, 330, 310]),
+            ('Video Ads', [150, 232, 201, 154, 190, 330, 410]),
+            ('Direct', [320, 332, 301, 334, 390, 330, 320]),
+            ('Search Engine', [820, 932, 901, 934, 1290, 1330, 1320]),
+          ])
+            {
+              'name': name,
+              'type': 'line',
+              'stack': 'Total',
+              if (name == 'Search Engine')
+                'label': const {'show': true, 'position': 'top'},
+              'areaStyle': const <String, dynamic>{},
+              'emphasis': const {'focus': 'series'},
+              'data': data,
+            },
         ],
       },
     );
-  }
-
-  @override
-  void dispose() {
-    timer?.cancel();
-    controller.dispose();
-    super.dispose();
   }
 }

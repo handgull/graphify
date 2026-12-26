@@ -4,8 +4,7 @@ import 'package:graphify/src/resources/index.html.dart';
 import 'package:graphify/src/view/graphify_renderer.dart';
 import 'package:web/web.dart';
 
-/// The iframe hosting the chart [id] on the web: it calls [onLoad] once its
-/// page has loaded and passes its errors to [onError].
+/// The iframe hosting the chart [id] on the web.
 HTMLIFrameElement chartIFrame({
   required String id,
   required Object? theme,

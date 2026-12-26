@@ -18,7 +18,7 @@ class ProportionOfBrowsers extends StatelessWidget {
         'legend': {
           'type': 'scroll',
           'bottom': 10,
-          'data': List.generate(28, (index) => (index + 1 + 2000).toString()),
+          'data': [for (var i = 1; i <= 28; i++) '${2000 + i}'],
         },
         'visualMap': const {
           'top': 'middle',
@@ -35,29 +35,29 @@ class ProportionOfBrowsers extends StatelessWidget {
             {'text': 'Chrome', 'max': 400},
           ],
         },
-        'series': List.generate(28, (index) {
-          final i = index + 1;
-          return {
-            'type': 'radar',
-            'symbol': 'none',
-            'lineStyle': {'width': 1},
-            'emphasis': {
-              'areaStyle': {'color': 'rgba(0,250,0,0.3)'},
-            },
-            'data': [
-              {
-                'value': [
-                  (40 - i) * 10,
-                  (38 - i) * 4 + 60,
-                  i * 5 + 10,
-                  i * 9,
-                  (i * i) / 2,
-                ],
-                'name': (i + 2000).toString(),
+        'series': [
+          for (var i = 1; i <= 28; i++)
+            {
+              'type': 'radar',
+              'symbol': 'none',
+              'lineStyle': const {'width': 1},
+              'emphasis': const {
+                'areaStyle': {'color': 'rgba(0,250,0,0.3)'},
               },
-            ],
-          };
-        }),
+              'data': [
+                {
+                  'value': [
+                    (40 - i) * 10,
+                    (38 - i) * 4 + 60,
+                    i * 5 + 10,
+                    i * 9,
+                    (i * i) / 2,
+                  ],
+                  'name': '${2000 + i}',
+                },
+              ],
+            },
+        ],
       },
     );
   }

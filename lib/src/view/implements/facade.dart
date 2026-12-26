@@ -1,10 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:graphify/src/view/_interface.dart' as g_view;
 
-/// The view for platforms that have neither `dart:io` nor `dart:js_interop`:
-/// building it throws.
+/// For platforms with neither `dart:io` nor `dart:js_interop`: building throws.
 class GraphifyView extends g_view.GraphifyView {
-  /// Creates a chart view.
   const GraphifyView({
     super.key,
     super.controller,

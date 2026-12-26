@@ -17,6 +17,12 @@ dependencies:
   webview_flutter: ^4.14.1
 
 dev_dependencies:
+  # 4.0 is not on pub.dev yet: pinned to the releases/4.0 commit.
+  data_fixture_dart:
+    git:
+      url: https://github.com/MyLittleSuite/data_fixture_dart.git
+      ref: 8fbb3b8c65767f13867509e5adb1e996b38bb9fb
+      path: packages/data_fixture_dart
   flutter_test:
     sdk: flutter
   very_good_analysis: ^11.0.0
